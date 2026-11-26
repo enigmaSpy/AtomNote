@@ -65,6 +65,8 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             set({isLoading:true, error:null})
             try {
                 const parsed = await window.api.worldline.parse(rootPath);
+                console.log(parsed.electronToAtom);
+
                 set({
                     worldlineData: parsed,
                     atomPointer:{
@@ -83,6 +85,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 });
             }finally{
                 set({isLoading:false})
+                
             }
         },
         setAtomPointer: (pointer)=> {
@@ -129,11 +132,6 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 tags: [],
                 mastery: 0,
                 electrons: {},
-                references: {
-                    referencedAtoms: [],
-                    referencedElectrons: {}
-                },
-                links: {}
             };
             set((state) => {
                 if (!state.worldlineData) return;

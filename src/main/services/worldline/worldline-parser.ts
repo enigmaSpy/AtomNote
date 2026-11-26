@@ -6,6 +6,8 @@ import { readdir } from "node:fs/promises"
 import { basename, join } from "node:path"
 import type { AtomDict, ParsedWorldline, WorldlineId } from '../../../shared/domain/types'
 import { atomParse } from "../atom/atom-parser"
+import { AtomReferencesSchema, ElectronLinksSchema } from "@shared/schemas/edges"
+import type { AtomId, ElectronId } from "@shared/schemas/ids"
 
 /**
  * Parsuje pojedyńczy worldline, czyta metadane worldline
@@ -15,6 +17,7 @@ import { atomParse } from "../atom/atom-parser"
  */
 export async function parseWorldline(rootPath: string): Promise<ParsedWorldline> {
     const collector = createWarningCollector()
+    const electronToAtom:Record<ElectronId,AtomId>={};
     let atoms: AtomDict={};
 
     let entries: Dirent[]
@@ -29,11 +32,15 @@ export async function parseWorldline(rootPath: string): Promise<ParsedWorldline>
                 rootPath,
                 domains: {},
                 atoms: {},
+                references: {},
+                links: {}
             },
-            warnings: collector.warnings
+            warnings: collector.warnings,
+            electronToAtom
         }
     }
-    const worldlineMetaPath = join(rootPath, '.worldline_data', 'worldline.json')
+    const worldlineDataPath = join(rootPath, '.worldline_data')
+    const worldlineMetaPath = join(worldlineDataPath, 'worldline.json')
     const worldlineMetaRes = await readJsonWithSchema(
         worldlineMetaPath,
         WorldlineMetaSchema,
@@ -63,7 +70,6 @@ export async function parseWorldline(rootPath: string): Promise<ParsedWorldline>
             continue;
         }
         const atom = await atomParse(entry, rootPath, collector)
-    
         if (atom) {
             const atomDomainId = atom.meta.domainId;
             if(atomDomainId!==null){
@@ -73,6 +79,9 @@ export async function parseWorldline(rootPath: string): Promise<ParsedWorldline>
                     worldlineMeta.domains[atomDomainId]={name: 'Adopted domain'}
                 }
             }
+            Object.values(atom.electrons).forEach(({id})=>{
+                electronToAtom[id] = atom.meta.id;
+            })
 
             atoms[atom.meta.id] = atom
         }  
@@ -81,15 +90,41 @@ export async function parseWorldline(rootPath: string): Promise<ParsedWorldline>
     if(isWorldlineDirty){
         await writeJsonWithSchema(worldlineMetaPath, WorldlineMetaSchema, worldlineMeta, collector);
     }
+    
+    const [referencesData, linksData] = await Promise.all([
+    readJsonWithSchema(
+        join(worldlineDataPath, 'references.json'),
+        AtomReferencesSchema,
+        //collector
+    ),
+    readJsonWithSchema(
+        join(worldlineDataPath, 'links.json'),
+        ElectronLinksSchema,
+        //collector
+    )
+]);
+
+const references = referencesData.status === 'ok'
+    ? referencesData.data
+    : {};
+
+const links = linksData.status === 'ok'
+    ? linksData.data
+    : {};
+
+
     return {
         worldline: {
             id: basename(rootPath) as WorldlineId,
             name: basename(rootPath),
             rootPath,
             domains: worldlineMeta.domains,
-            atoms,           
+            atoms,
+            references,
+            links        
         },
-        warnings: collector.warnings
+        warnings: collector.warnings,
+        electronToAtom
     }
 }
 
