@@ -1,5 +1,6 @@
 import { isEnoent, type WarningCollector } from "@shared/utils/warning"
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises"
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises"
 import { dirname } from "node:path";
 import z from "zod"
 
@@ -79,15 +80,16 @@ async function writeJson<T>(
     data: T,
     collector?: WarningCollector
 ):Promise<boolean>{
+    const tmp = `${filePath}.${process.pid}.${randomUUID()}.tmp`;
     try {
         await mkdir(dirname(filePath), {recursive: true});
-        const jsonString = JSON.stringify(data);
-        const tmp = `${filePath}.${process.pid}.tmp`;
+        const jsonString = JSON.stringify(data,null, 2);
         
         await writeFile(tmp, jsonString, 'utf8');
         await rename(tmp, filePath);
         return true;
     } catch (error) {
+        await unlink(tmp).catch(() => {});
         collector?.pushWarning(
             filePath,
             'write-failed',

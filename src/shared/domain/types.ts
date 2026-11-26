@@ -1,5 +1,5 @@
 import type { AtomMeta } from "@shared/schemas/atom";
-import type { AtomReference, LinksIndex } from "@shared/schemas/edges";
+import type { AtomReferencesDisk, ElectronLinksDisk } from "@shared/schemas/edges";
 import type { AtomId, DomainId, ElectronId } from "@shared/schemas/ids";
 import type { ErrorCode } from "@shared/utils/errors";
 
@@ -19,8 +19,6 @@ export interface AtomView{
     mastery: number;
 
     electrons: ElectronsViewDict;
-    references: AtomReference;
-    links: LinksIndex;
 }
 export type AtomDict = Record<AtomId, AtomView>
 
@@ -44,6 +42,8 @@ export interface Worldline {
     rootPath: string
     domains: DomainsDict
     atoms: AtomDict
+    references: AtomReferencesDisk;
+    links: ElectronLinksDisk;
 }
 
 export type WarningReason =
@@ -65,6 +65,7 @@ export interface StructuralWarning{
 export interface ParsedWorldline{
     worldline: Worldline
     warnings: StructuralWarning[]
+    electronToAtom:Record<ElectronId,AtomId>
 }
 
 
@@ -80,3 +81,7 @@ export interface UpdateElectronTagsReturn {
     electronTags: string[],
     atomTags: string[]
 }
+
+export type NodeRef = 
+    | {type: 'atom', id: AtomId}
+    | {type: 'electron', id: ElectronId};
