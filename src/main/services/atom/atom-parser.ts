@@ -20,7 +20,7 @@ import { basename, join } from "node:path"
  */
 export async function atomParse(
     entry: Dirent, 
-    rootPath: string, 
+    rootPath: string,
     collector: WarningCollector
 ): Promise<AtomView | null> {
     
@@ -140,7 +140,7 @@ export async function atomParse(
                 ...electronMeta,
                 id: electronId,
                 ownerAtomId: currentAtomId
-            } 
+            }
     }
 
     if (isElectronsDirty){
@@ -156,10 +156,5 @@ export async function atomParse(
         name: basename(entry.name),
         mastery: Number(atomMastery.toFixed(2)),
         electrons: electronsViewDict,
-        references: {
-            referencedAtoms: [],
-            referencedElectrons: {}
-        }, //TODO: dodać obsługe w późniejszej wersji
-        links: {} //TODO: dodać obsługe w późniejszej wersji
     }
 }
