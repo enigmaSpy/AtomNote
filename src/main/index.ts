@@ -7,6 +7,7 @@ import { registerElectronIpc } from './ipc/electron.ipc'
 import { registerStudyIpc } from './ipc/study.ipc'
 import { registerHelpersIpc } from './ipc/helpers.ipc'
 import { registerAtomIpc } from './ipc/atom.ipc'
+import { registerReferencesIpc } from './ipc/references.ipc'
 
 function createWindow(): void {
   // Create the browser window.
@@ -64,6 +65,7 @@ app.whenReady().then(() => {
   registerElectronIpc();
   registerAtomIpc();
   registerHelpersIpc();
+  registerReferencesIpc();
   createWindow();
 
   app.on('activate', function () {

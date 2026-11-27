@@ -1,10 +1,11 @@
 import type { AtomCreatePayload } from "@main/services/atom/atom-create";
-import type { DomainsDict, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
+import type { DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
 import type { ElectronsMetaDisc } from "./schemas/electron";
 import type { Flashcard } from "./schemas/flashcard";
 import type { ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids";
 import type { QuizQuestion } from "./schemas/quiz";
 import type { CreateAtomOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study";
+import type { ReferenceObject } from "./schemas/edges";
 
 export interface IpcApi{
     worldline:{
@@ -29,7 +30,11 @@ export interface IpcApi{
         add(rootPath:string, atomName:string,electronId: ElectronId,payload: StudyItemEntry):Promise<Status<Flashcard|QuizQuestion>>;
         delete(rootPath: string, atomName: string, electronId:ElectronId, targetId: FlashcardId | QuizQuestionId, target: StudyType):Promise<Status>;
         edit(rootPath:string, atomName:string, electronId: ElectronId, targetId:FlashcardId | QuizQuestionId, payload: StudyItemEntryEdit):Promise<Status>
-        },
+    },
+    references:{
+        addReference(rootPath:string, source: NodeRef, target: NodeRef):Promise<Status<ReferenceObject>>;
+        removeReference(rootPath:string, source: NodeRef, target: NodeRef):Promise<Status<ReferenceObject|null>>;
+    }
     helpers:{
         getPath(rootPath:string,atomName:string):Promise<string>;
     }
@@ -54,6 +59,9 @@ export const IPC_CHANNELS = {
     STUDY_ADD: 'study:add',
     STUDY_DELETE: 'study:delete',
     STUDY_EDIT: 'study:edit',
+
+    REFERENCES_ADD: 'references:study',
+    REFERENCES_REMOVE: 'references:remove',
 
     HELPERS_GETPATH: 'helpers:getPath'
 } as const

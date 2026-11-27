@@ -28,6 +28,10 @@ const api: IpcApi = {
     delete:(rootPath, atomName, electronId, targetId, target)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_DELETE, rootPath, atomName, electronId, targetId, target),
     edit: (rootPath, atomName, electronId, targetId, payload)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_EDIT, rootPath, atomName, electronId, targetId, payload)
   },
+  references:{
+    addReference: (rootPath, source, target)=>ipcRenderer.invoke(IPC_CHANNELS.REFERENCES_ADD, rootPath, source, target),
+    removeReference: (rootPath, source, target)=>ipcRenderer.invoke(IPC_CHANNELS.REFERENCES_REMOVE, rootPath, source, target),
+  },
   helpers:{
     getPath: (rootPath, atomName)=>ipcRenderer.invoke(IPC_CHANNELS.HELPERS_GETPATH, rootPath, atomName),
   }
