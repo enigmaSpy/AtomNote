@@ -6,28 +6,28 @@ import { useWorldlineStore } from "@renderer/store/worldlineStore";
 import type { FlashcardId } from "@shared/schemas/ids";
 
 export const FlashcardSession = () => {
-    const {nextItem, startSession} = useStudySessionActions();
+    const {nextFlashcardItem, ensureFlashcardSessions} = useStudySessionActions();
     const flashcards = useStudyStore(state=>state.flashcards)
     const activeElectronId=useWorldlineStore(state=>state.atomPointer.electronId);
-    const session = useStudySessionStore(state=>state.sessions);
+    const session = useStudySessionStore(state=>state.flashcardsSession);
     const [isFrontCard, setIsFrontCard] = useState(true);
     
     if(!session || !activeElectronId) return null;
-    const sessionQueue = session[activeElectronId]?.flashcards.queue
-    const sessionInitialLength = session[activeElectronId]?.flashcards.initialCount;
-    const round = session[activeElectronId]?.flashcards.round;
+    const sessionQueue = session[activeElectronId]?.queue
+    const sessionInitialLength = session[activeElectronId]?.initialCount;
+    const round = session[activeElectronId]?.round;
     if(!sessionQueue) return null;
-    console.log(flashcards);
         
     const nextCardHandler=(isKnown:boolean)=>{
         setIsFrontCard(true);
-        nextItem(activeElectronId, 'flashcards', isKnown);
+        nextFlashcardItem(activeElectronId, isKnown);
     }
     const startNewSessionHandler=()=>{
-        startSession(activeElectronId, {
-            type: 'flashcards',
-            ids: Object.keys(flashcards) as FlashcardId[]
-        })
+        ensureFlashcardSessions(
+            activeElectronId, 
+            Object.keys(flashcards) as FlashcardId[],
+            true
+        )
     }
 
     return (

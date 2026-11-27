@@ -9,77 +9,77 @@ export interface SessionTrack<TId>{
     round: number;
     remainingInRound: number;
 }
-
-export interface ElectronSession{
-    flashcards: SessionTrack<FlashcardId>;
-    quizzes: SessionTrack<QuizQuestionId>;
-}
-
-export type StartSessionPayload =
-    | { type: "flashcards"; ids: FlashcardId[] }
-    | { type: "quizzes"; ids: QuizQuestionId[] };
-
 export interface StudySessionActions{
-    startSession: (electronId: ElectronId, payload: StartSessionPayload)=>void;
-    nextItem: ( electronId: ElectronId, target: StudyType, isKnown: boolean) => void;
-    resetSession: (electronId: ElectronId, target: StudyType) => void;
+    ensureFlashcardSessions: (electronId: ElectronId, flashcardsIds: FlashcardId[], withRestart?: boolean)=>void;
+    ensureQuizSessions: (electronId: ElectronId, quizzesIds: QuizQuestionId[], withRestart?: boolean)=>void;
+
+    nextFlashcardItem: ( electronId: ElectronId, isKnown: boolean) => void;
+    nextQuizItem: ( electronId: ElectronId, isKnown: boolean) => void;
+    closeSession:(electronId: ElectronId, target: StudyType) => void;
 }
 export interface StudySessionStore{
-    sessions: Record<ElectronId, ElectronSession>,
+    flashcardsSession: Record<ElectronId, SessionTrack<FlashcardId>>,
+    quizzesSession: Record<ElectronId, SessionTrack<QuizQuestionId>>,
     actions: StudySessionActions
 }
-const createEmptySession = (): ElectronSession => ({
-    flashcards: { queue: [], initialCount: 0, round: 0, remainingInRound: 0 },
-    quizzes: { queue: [], initialCount: 0, round: 0, remainingInRound: 0 },
-});
-export const useStudySessionStore = create<StudySessionStore>()(immer((set) => ({
-    sessions: {},
-    actions: {
-        startSession: (electronId, payload) =>
-            set((state) => {
-                const session = (state.sessions[electronId] ??= createEmptySession());
-                    if (payload.type === "flashcards") {
-                        session.flashcards = {
-                            queue: [...payload.ids],
-                            initialCount: payload.ids.length,
-                            round: 1, 
-                            remainingInRound: payload.ids.length
-                        };
-                    } else {
-                        session.quizzes = {
-                            queue: [...payload.ids],
-                            initialCount: payload.ids.length,
-                            round: 1, 
-                            remainingInRound: payload.ids.length
-                        };
-                    }
-                }),
+const advanceTrack=<TId>(track: SessionTrack<TId>, isKnown:boolean):void=>{
+    const currentId = track.queue.shift();
+    if(currentId === undefined) return;
+    if(!isKnown){
+        track.queue.push(currentId);
+    }
+    track.remainingInRound -=1;
+    if(track.remainingInRound === 0 && track.queue.length>0){
+        track.round +=1;
+        track.remainingInRound = track.queue.length
+    }
+}
 
-        nextItem: (electronId, target, isKnown) =>
-            set((state) => {
-                const session = state.sessions[electronId]?.[target];
-                if(!session) return;
-                const queue = session.queue;
-                const currentId = queue?.shift();
-                if(!currentId) return;
-                if (!isKnown) {
-                    (queue as string[]).push(currentId);
-                }
-                session.remainingInRound -= 1;
-                if (session.remainingInRound === 0 && queue.length > 0) {
-                    session.round += 1;
-                    session.remainingInRound = queue.length;
-                }
-            }),
-        resetSession: (electronId, target) =>
-            set((state) => {
-                const session = state.sessions[electronId]?.[target];
-                if(!session) return;
-                session.queue = [];
-                session.initialCount = 0;
-            }),
-        },
-    }))
-);
+export const useStudySessionStore = create<StudySessionStore>()(immer((set) => ({
+    flashcardsSession: {},
+    quizzesSession: {},
+    actions: {
+        ensureFlashcardSessions: (electronId, ids,withRestart=false)=>set((state)=>{
+            if (ids.length === 0) return;
+            const session = state.flashcardsSession[electronId];
+
+            if(session && session.queue.length!==0&&!withRestart) return;
+            state.flashcardsSession[electronId] = {
+                queue: [...ids],
+                initialCount: ids.length,
+                round: 1,
+                remainingInRound: ids.length
+            };
+        }),
+        ensureQuizSessions: (electronId, ids,withRestart=false)=>set((state)=>{//TODO: zmiana logiki pod quizy
+            if (ids.length === 0) return;
+            const session = state.quizzesSession[electronId];
+
+            if(session && session.queue.length!==0&&!withRestart) return;
+            state.quizzesSession[electronId] = {
+                queue: [...ids],
+                initialCount: ids.length,
+                round: 1,
+                remainingInRound: ids.length
+            };
+        }),
+        nextFlashcardItem: (electronId, isKnown) => set((state)=>{
+            const session = state.flashcardsSession[electronId];
+            if(!session) return;
+            advanceTrack(session, isKnown);
+            
+        }),
+        nextQuizItem: (electronId, isKnown) => set((state)=>{
+            const session = state.quizzesSession[electronId];
+            if(!session) return;
+            advanceTrack(session, isKnown);
+        }),
+        closeSession:(electronId, target)=>set((state)=>{
+            const session = target === 'flashcards'?state.flashcardsSession :state.quizzesSession;
+            if(!Object.hasOwn(session, electronId)) return;
+            delete session[electronId];
+        })
+    }
+})));
 
 export const useStudySessionActions =()=> useStudySessionStore(state=>state.actions);

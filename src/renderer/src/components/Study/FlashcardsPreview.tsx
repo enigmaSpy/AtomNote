@@ -6,6 +6,7 @@ import type { FlashcardId } from '@shared/schemas/ids';
 import type { ErrorCode } from '@shared/utils/errors';
 import type { StudyItemEntry } from '@shared/domain/study';
 import { useUIActions } from '@renderer/store/uiStore';
+import { useStudySessionActions } from '@renderer/store/studySessionStore';
 export const FlashcardsPreview = () => {
   type Side = 'front'|'back';
   
@@ -13,7 +14,7 @@ export const FlashcardsPreview = () => {
   const {setSidePanel} = useUIActions();
   const flashcardsDict = useStudyStore((state) => state.flashcards);
   const {addStudyData, deleteStudyData, editStudyData} = useStudyActions();
-
+  const {closeSession}=useStudySessionActions();
   const [searchInput, setSearchInput] = useState('');
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingId, setEditingId] = useState<FlashcardId|null>();
@@ -28,6 +29,11 @@ export const FlashcardsPreview = () => {
     front,
     back
   }
+  if(!currentElectronId){
+      const error: ErrorCode = 'ERR_ELECTRON_NOT_FOUND';
+      setErrorResultCode(error);
+      return null;
+    };
   const focus=(side:Side)=>textareaRefs[side].current?.focus();
   const visibleCards = useMemo(()=>{
     const searchQuery = searchInput.toLowerCase();
@@ -53,20 +59,18 @@ export const FlashcardsPreview = () => {
       setNewFlashcard({ front: "", back: "" });
     }
     focus('front');
+    closeSession(currentElectronId, 'flashcards');
   }  
 
   const deleteHandler =async(cardId, e)=>{
     e.preventDefault();
     setErrorResultCode(null);
-    if(!currentElectronId){
-      const error: ErrorCode = 'ERR_ELECTRON_NOT_FOUND';
-      setErrorResultCode(error);
-      return;
-    };
+    
     const deleteResult = await deleteStudyData(cardId, 'flashcards');
     if(deleteResult.status === 'error'){
       setErrorResultCode(deleteResult.code);
     }
+    closeSession(currentElectronId, 'flashcards');
   }
   
 const cancleEditHandle=()=>{
@@ -189,7 +193,7 @@ const cancleEditHandle=()=>{
               <div className={styles.manageWrapper}>
                 <span className={styles.masteryBadge}>mastery: {flashcard.mastery}</span>
                 <div className={styles.buttonsWrapper}>
-                  <button className={styles.deleteButton} onClick={(e)=>deleteHandler(flashcard.id, e)}>🗑️</button>
+                  <button className={styles.deleteButton} onClick={(e)=>{deleteHandler(flashcard.id, e)}}>🗑️</button>
                   <button className={styles.editButton} onClick={(e)=>setEditHandler(flashcard.id, e)}>✏️</button>
                 </div>
               </div>

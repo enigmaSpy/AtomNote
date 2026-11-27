@@ -3,7 +3,7 @@ import styles from './NoteEditor.module.css'
 import { NoteTags } from './NoteTags';
 import { useActiveElectronName } from '@renderer/hooks/useActiveElectronName';
 import { useWorldlineStore } from '@renderer/store/worldlineStore';
-import { useStudySessionActions, useStudySessionStore, type StartSessionPayload } from '@renderer/store/studySessionStore';
+import { useStudySessionActions } from '@renderer/store/studySessionStore';
 import type { FlashcardId, QuizQuestionId } from '@shared/schemas/ids';
 import type { StudyType } from '@shared/domain/study';
 import { useUIActions } from '@renderer/store/uiStore';
@@ -20,27 +20,21 @@ export const  NoteMeta = () => {
     const isFlashcardEmpty = Object.keys(flashcards).length === 0;
     const quizzes = useStudyStore(state=>state.quizzes);
     const isQuizEmpty = Object.keys(quizzes).length === 0;
-    const {startSession}=useStudySessionActions();
-    const session = useStudySessionStore(s=>s.sessions)
+    const {ensureFlashcardSessions, ensureQuizSessions}=useStudySessionActions();
     const {setSidePanel, setModalType} = useUIActions();
     const fileName = useActiveElectronName();
-    console.log(flashcards);
     
     const handleStartSession=(targetType: StudyType)=>{
         if (!activeElectronId) return;
-        const payload: StartSessionPayload = targetType === 'flashcards'
-                ?{
-                    type: 'flashcards',
-                    ids: Object.keys(flashcards) as FlashcardId[],
-                }:{
-                    type: 'quizzes',
-                    ids: Object.keys(quizzes) as QuizQuestionId[],
-                };
+        
         setModalType('flashcardsSession');
-        startSession(activeElectronId, payload);
-    }
-    console.log(session);
-    
+        if(targetType === 'flashcards'){
+            ensureFlashcardSessions(activeElectronId, (Object.keys(flashcards) as FlashcardId[]));
+        }else{
+            ensureQuizSessions(activeElectronId, (Object.keys(quizzes) as QuizQuestionId[]));
+        }
+        
+    }    
     return (
         <div className={styles.noteMeta}>
             <h3>{fileName??"Błąd odczytu nazwy atomu"}</h3>
