@@ -1,4 +1,4 @@
-import type { AtomView, DomainsDict, ElectronView, ParsedWorldline, Status } from '@shared/domain/types';
+import type { AtomView, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
 import type { AtomMeta } from '@shared/schemas/atom';
 import type { AtomId, ElectronId } from '@shared/schemas/ids';
 import { enableMapSet } from 'immer';
@@ -38,6 +38,9 @@ interface WorldlineStoreActions{
     deleteTags: (atomId: AtomId, electronId: ElectronId, newTags: string[])=>Promise<Status>
     
     setAtomPointer: (pointer:AtomPointer)=>void;
+
+    addAtomReference: (atomId: AtomId, target: NodeRef)=>Promise<Status>;
+    removeAtomReference: (atomId:AtomId, taret: NodeRef)=>Promise<Status>;
 
     clearWorldline: ()=>void;
     clearError: ()=>void;
@@ -164,6 +167,14 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             }else{
                 set((state)=>{
                     if(state.worldlineData?.worldline.rootPath !== rootPath) return;
+                    const atom =state.worldlineData.worldline.atoms[atomId];
+                    if (!atom) return;
+                    const electronToAtom = state.worldlineData.electronToAtom;
+                    for(const {id:eId} of Object.values(atom.electrons)){
+                        delete electronToAtom[eId];
+                    }
+
+                    delete state.worldlineData.worldline.references[atomId];
                     delete state.worldlineData.worldline.atoms[atomId];
                     if(state.atomPointer.atomId === atomId){
                         state.atomPointer={
@@ -238,6 +249,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                     ownerAtomId: atomId
                 }
                 atom.electrons[electronId] = newElectron;
+                state.worldlineData.electronToAtom[electronId] = atomId;
             });
             return {status: 'ok'}
         },
@@ -273,6 +285,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                     }
                     atom.tags = deleteResult.data;
                     delete atom.electrons[electronId];
+                    delete state.worldlineData.electronToAtom[electronId]
                 })
             }
             return {status: 'ok'}
@@ -367,6 +380,86 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 electron.tags = electronTags;
             })
             return {status: 'ok'};
+        },
+        addAtomReference: async(atomId, target)=>{
+            const {worldlineData} = get();
+            if(!worldlineData) return {
+                status: 'error',
+                code: 'ERR_WORLDLINE_NOT_FOUND'
+            }
+            const rootPath = worldlineData.worldline.rootPath;
+            if(!rootPath) return {
+                status: 'error',
+                code: 'ERR_WORLDLINE_NOT_FOUND'
+            }
+            const source: NodeRef ={
+                type: 'atom',
+                id: atomId
+            }
+            const atoms = worldlineData.worldline.atoms;
+            if(!atoms) return{
+                status: 'error',
+                code: 'ERR_ATOM_NOT_FOUND'
+            }
+            if(atoms[atomId] === undefined)return{
+                status: 'error',
+                code: 'ERR_ATOM_NOT_FOUND'
+            }
+            if(target.type==='atom'){
+                if(!Object.hasOwn(atoms, target.id))return{
+                    status: 'error',
+                    code: 'ERR_ATOM_NOT_FOUND'
+                }
+            }else{
+                const ownerAtomId = worldlineData.electronToAtom[target.id];
+                if(ownerAtomId===undefined){
+                    return{
+                        status: 'error',
+                        code: 'ERR_ELECTRON_NOT_FOUND'
+                    }
+                }
+                if(ownerAtomId === atomId){
+                    return{
+                        status: 'error',
+                        code: 'ERR_INVALID_INPUT'
+                    }
+                }
+            }
+            const addingResult = await window.api.references.addReference(rootPath,source,target);
+            if(addingResult.status === 'error')return addingResult;
+            set((state)=>{
+                if(state.worldlineData?.worldline.rootPath !== rootPath) return;
+                state.worldlineData.worldline.references[atomId] = addingResult.data;
+            })
+            return {status: 'ok'}
+        },
+        removeAtomReference: async(atomId, target)=>{
+            const {worldlineData} = get();
+            if(!worldlineData) return {
+                status: 'error',
+                code: 'ERR_WORLDLINE_NOT_FOUND'
+            }
+            const rootPath = worldlineData.worldline.rootPath;
+            if(!rootPath) return {
+                status: 'error',
+                code: 'ERR_WORLDLINE_NOT_FOUND'
+            }
+            const source: NodeRef ={
+                type: 'atom',
+                id: atomId
+            }
+            const removingResult = await window.api.references.removeReference(rootPath, source, target);
+            if(removingResult.status === 'error') return removingResult;
+            set((state)=>{
+                if(state.worldlineData?.worldline.rootPath !== rootPath) return;
+                if(removingResult.data === null){
+                    delete state.worldlineData.worldline.references[atomId];
+                }else{
+                    state.worldlineData.worldline.references[atomId] = removingResult.data;
+                }
+            });
+            
+            return {status: 'ok'}
         },
         clearError:()=>set({error:null}),  
     },
