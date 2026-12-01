@@ -20,7 +20,7 @@ export const AtomRenameInput = ({atom}) => {
             }
             const renameResult = await renameAtom(atom.meta.id, newAtomName);
             if(renameResult.status==='error'){
-                setAtomError(renameResult.message)
+                setAtomError(renameResult.code)
                 return;
             }
             setEditingAtomId(null);

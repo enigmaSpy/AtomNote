@@ -43,7 +43,7 @@ const ElectronNameInput = ({initialValue="", onSubmit, onClose}: ElectronNameInp
         }
         const result = await onSubmit(electronName);
         if(result.status==="error"){
-            setElectronError(result.message);
+            setElectronError(result.code);
             return;
         }
         onClose();
