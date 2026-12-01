@@ -1,7 +1,7 @@
 import type { AtomId, ElectronId } from "@shared/schemas/ids";
 import { create } from "zustand";
 
-export type ModalType = 'createAtom' | 'flashcardsSession' | 'quizzesSession' | null;
+export type ModalType = 'createAtom' | 'flashcardsSession' | 'quizzesSession' | 'referenceAtom' | 'referenceElectron' |null; //TODO remove References
 export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview';
 export type ContextMenuTarget =
     | {
