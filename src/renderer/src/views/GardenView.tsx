@@ -14,6 +14,7 @@ import { QuizPreview } from "@renderer/components/study/QuizPreview"
 import { FlashcardsPreview } from "@renderer/components/study/FlashcardsPreview"
 import { GlobalContextMenu } from "@renderer/components/worldline/GlobalContextMenu"
 import { ReferenceAtomModal } from "@renderer/components/worldline/atoms/ReferenceAtomModal"
+import { ReferenceElectronModal } from "@renderer/components/worldline/atoms/ReferenceElectronModal"
 
 /**
  * Widok Ogrodu
@@ -37,6 +38,7 @@ export const GardenView = () => {
         {activeModal === 'flashcardsSession' && <FlashcardSession />}
         {activeModal === 'quizzesSession' && <QuizPreview />}
         {activeModal === 'referenceAtom' && <ReferenceAtomModal/>}
+        {activeModal === 'referenceElectron' && <ReferenceElectronModal/>}
       </Modal>
       <main className={styles.gardenView}>
           <WorldlineLeftBar collapsed={sidePanel!=='meta'}/>

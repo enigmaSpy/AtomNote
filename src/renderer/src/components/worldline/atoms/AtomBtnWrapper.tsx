@@ -4,16 +4,18 @@ import { useUIActions } from "@renderer/store/uiStore";
 import type { AtomId } from "@shared/schemas/ids";
 
 export const AtomBtnWrapper = ({atomId}: {atomId:AtomId}) => {
-    const {setCreatingElectron} = useUIActions();
+    const {setCreatingElectron, setCreatingAtomReference, setCreatingElectronReference} = useUIActions();
+
+  
     return (
         <div className={style.operationWrapper}>
             <button type="button" className="icon-btn" aria-label="Dodaj elektron" onClick={()=>setCreatingElectron(atomId)}>
                 <AddElectronSVG/>
             </button>
-            <button type="button" className="icon-btn" aria-label="Dodaj elektron kowalencyjny">
+            <button type="button" className="icon-btn" aria-label="Dodaj elektron kowalencyjny" onClick={()=>setCreatingElectronReference(atomId)}>
                 <AddCovalentAtomSVG/>
             </button>
-            <button type="button" className="icon-btn" aria-label="Dodaj splątanie atomowe">
+            <button type="button" className="icon-btn" aria-label="Dodaj splątanie atomowe" onClick={()=>setCreatingAtomReference(atomId)}> 
                 <AddAtomBondSVG/>
             </button>
         </div>

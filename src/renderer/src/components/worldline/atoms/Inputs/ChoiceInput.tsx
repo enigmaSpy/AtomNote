@@ -29,7 +29,7 @@ export const ChoiceInput = <TId extends string,>({inputProps, query, onAdd}: Cho
             onAdd(
                 selectedKey,
                 searchItem
-            );
+            );            
             setSearchItem("");
             setSelectedKey(null);
             inputRef.current?.focus();
@@ -65,7 +65,7 @@ export const ChoiceInput = <TId extends string,>({inputProps, query, onAdd}: Cho
         <button 
             ref={btnRef}
             type="button"
-            disabled={selectedKey !==null}
+            disabled={selectedKey ===null}
             onClick={handleReturnToParent}
         >
                 Dodaj
