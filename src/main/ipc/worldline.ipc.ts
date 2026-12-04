@@ -1,7 +1,7 @@
 import { ipcMain } from "electron";
 import { IPC_CHANNELS } from "../../shared/ipc-contract";
 import { parseWorldline } from "../services/worldline/worldline-parser";
-import { assignDomain } from "@main/services/worldline/wordline-domain-add";
+import { assignDomain } from "@main/services/worldline/worldline-domain-add";
 
 export function registerWorldlineIpc():void{
     ipcMain.handle(IPC_CHANNELS.WORLDLINE_PARSE, async(_event, rootPath )=>{

@@ -1,4 +1,4 @@
-import { GardenView } from "./views/GardenView"
+import { GardenView } from "@renderer/views/GardenView"
 
 function App(): React.JSX.Element {
   

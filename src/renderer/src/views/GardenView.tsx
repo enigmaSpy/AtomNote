@@ -1,20 +1,20 @@
-import { NoteMeta } from "../components/editor/NoteMeta"
-import { NoteEditor } from "../components/editor/NoteEditor"
-import { WorldlineLeftBar} from "../components/worldline/WorldlineLeftbar"
-import { StudySyncManager } from "../components/providers/StudySyncManager"
-import { Modal } from "../components/ui/Modal"
-import styles from './Garden.module.css'
-import { useWorldlineStore } from "@renderer/store/worldlineStore"
-import { WorldlineGraph } from "@renderer/components/graph/WorldlineGraph"
-import { CreateAtomModal } from "@renderer/components/worldline/CreateAtomModal"
+import { NoteMeta } from "@renderer/features/editor/components/NoteMeta"
+import { NoteEditor } from "@renderer/features/editor/components/NoteEditor"
+import { WorldlineLeftBar } from "@renderer/features/worldline/components/WorldlineLeftBar"
+import { StudySyncManager } from "@renderer/features/study/components/StudySyncManager"
+import { Modal } from "@renderer/shared/ui/Modal"
+import styles from './GardenView.module.css'
+import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore"
+import { WorldlineGraph } from "@renderer/features/graph/components/WorldlineGraph"
+import { CreateAtomModal } from "@renderer/features/worldline/components/modals/CreateAtomModal"
 
-import { useUIActions, useUIStore } from "@renderer/store/uiStore"
-import { FlashcardSession } from "@renderer/components/study/FlashcardSession"
-import { QuizPreview } from "@renderer/components/study/QuizPreview"
-import { FlashcardsPreview } from "@renderer/components/study/FlashcardsPreview"
-import { GlobalContextMenu } from "@renderer/components/worldline/GlobalContextMenu"
-import { ReferenceAtomModal } from "@renderer/components/worldline/atoms/ReferenceAtomModal"
-import { ReferenceElectronModal } from "@renderer/components/worldline/atoms/ReferenceElectronModal"
+import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore"
+import { FlashcardSession } from "@renderer/features/study/components/FlashcardSession"
+import { QuizPreview } from "@renderer/features/study/components/QuizPreview"
+import { FlashcardsPreview } from "@renderer/features/study/components/FlashcardsPreview"
+import { GlobalContextMenu } from "@renderer/features/worldline/components/context-menu/GlobalContextMenu"
+import { ReferenceAtomModal } from "@renderer/features/worldline/components/modals/ReferenceAtomModal"
+import { ReferenceElectronModal } from "@renderer/features/worldline/components/modals/ReferenceElectronModal"
 
 /**
  * Widok Ogrodu

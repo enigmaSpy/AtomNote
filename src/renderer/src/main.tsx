@@ -1,5 +1,5 @@
-import './assets/variables.css';
-import './assets/base.css';
+import '@renderer/styles/variables.css';
+import '@renderer/styles/base.css';
 
 
 import { StrictMode } from 'react'

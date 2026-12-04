@@ -7,7 +7,7 @@ import { isEexist } from "@shared/utils/warning";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { assignDomain } from "../worldline/wordline-domain-add";
+import { assignDomain } from "@main/services/worldline/worldline-domain-add";
 import type { CreateAtomOutput } from "@shared/domain/study";
 
 export type AtomCreatePayload = Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>
