@@ -19,7 +19,7 @@ const api: IpcApi = {
   },
   atom:{
     create: (rootPath, name, domainName, content)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_CREATE, rootPath, name, domainName, content),
-    delete: (rootPath, name)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_DELETE, rootPath, name),
+    delete: (rootPath, name, atomId)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_DELETE, rootPath, name, atomId),
     rename: (rootPath, oldAtomName, newAtomName)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_RENAME, rootPath, oldAtomName, newAtomName)
   },
   study:{

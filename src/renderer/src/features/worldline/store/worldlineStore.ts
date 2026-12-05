@@ -1,4 +1,4 @@
-import type { AtomView, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
+import type { AtomView, DeleteElectronResult, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
 import type { AtomMeta } from '@shared/schemas/atom';
 import type { AtomId, ElectronId } from '@shared/schemas/ids';
 import { enableMapSet } from 'immer';
@@ -68,8 +68,6 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             set({isLoading:true, error:null})
             try {
                 const parsed = await window.api.worldline.parse(rootPath);
-                console.log(parsed.electronToAtom);
-
                 set({
                     worldlineData: parsed,
                     atomPointer:{
@@ -160,10 +158,10 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 status:'error', 
                 code: 'ERR_ROOT_PATH_MISSING'
             };
-            const deleteStatus = await window.api.atom.delete(rootPath, atomName);
+            const deleteResult = await window.api.atom.delete(rootPath, atomName, atomId);
 
-            if(deleteStatus.status === 'error'){
-                return deleteStatus;
+            if(deleteResult.status === 'error'){
+                return deleteResult;
             }else{
                 set((state)=>{
                     if(state.worldlineData?.worldline.rootPath !== rootPath) return;
@@ -173,8 +171,10 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                     for(const {id:eId} of Object.values(atom.electrons)){
                         delete electronToAtom[eId];
                     }
-
-                    delete state.worldlineData.worldline.references[atomId];
+                    if(deleteResult.data !== undefined){
+                        state.worldlineData.worldline.references = deleteResult.data
+                    }
+                    
                     delete state.worldlineData.worldline.atoms[atomId];
                     if(state.atomPointer.atomId === atomId){
                         state.atomPointer={
@@ -280,10 +280,18 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                     if(state.worldlineData?.worldline.rootPath !== rootPath) return;
                     const atom = state.worldlineData.worldline.atoms[atomId];
                     if(!atom) return;
-                    if(state.atomPointer.electronId === electronId && state.atomPointer.atomId === atomId){
+                    if(state.atomPointer.electronId === electronId){
                         state.atomPointer ={atomId: atomId, electronId: null}
                     }
-                    atom.tags = deleteResult.data;
+                    
+                    const data:DeleteElectronResult = deleteResult.data;
+                    if(data){
+                        if(data.references !== undefined){
+                            state.worldlineData.worldline.references = data.references
+                        }
+                        atom.tags = data.atomTags;
+                    }
+                    
                     delete atom.electrons[electronId];
                     delete state.worldlineData.electronToAtom[electronId]
                 })

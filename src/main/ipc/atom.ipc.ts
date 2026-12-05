@@ -8,8 +8,8 @@ export function registerAtomIpc():void{
     ipcMain.handle(IPC_CHANNELS.ATOM_CREATE, async(_event, rootPath,name, domainName, content)=>{
         return createAtom(rootPath, name, domainName, content);
     });
-    ipcMain.handle(IPC_CHANNELS.ATOM_DELETE, async(_event, rootPath, name)=>{
-        return deleteAtom(rootPath, name);
+    ipcMain.handle(IPC_CHANNELS.ATOM_DELETE, async(_event, rootPath, name, atomId)=>{
+        return deleteAtom(rootPath, name, atomId);
     })
     ipcMain.handle(IPC_CHANNELS.ATOM_RENAME, async(_event, rootPath, oldAtomName, newAtomName)=>{
         return renameAtom(rootPath, oldAtomName, newAtomName);

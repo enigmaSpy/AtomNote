@@ -1,17 +1,41 @@
+import { readJsonWithSchema } from "@main/utils/json";
 import type { Status } from "@shared/domain/types";
+import type { AtomReferencesDisk } from "@shared/schemas/edges";
+import { ElectronsDiscSchema } from "@shared/schemas/electron";
+import type { AtomId, ElectronId } from "@shared/schemas/ids";
 import { isEnoent } from "@shared/utils/warning";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import { purgeFromReferences } from "../references/purge-from-references";
 
-export async function deleteAtom(rootPath: string, name: string):Promise<Status>{
-    const path =join(rootPath, name)
+
+export async function deleteAtom(rootPath: string, name: string, atomId: AtomId):Promise<Status<AtomReferencesDisk | undefined>>{
+    const atomPath =join(rootPath, name)
+    const electronMetaPath = join(atomPath, '.atom_data', 'electrons.json');
+    
+
+    const readResult = await readJsonWithSchema(electronMetaPath, ElectronsDiscSchema);
+    
+    const electronIds = readResult.status === 'ok'? Object.keys(readResult.data) as ElectronId[]:[];
+
     try {
-        await rm(path, {recursive: true})
+        await rm(atomPath, {recursive: true})
     } catch (error) {
         if(isEnoent(error)){
-            return {status: 'error',code: 'ERR_PATH_NOT_FOUND' ,details: `${path} - delete Atom failed`}
+            return {status: 'error',code: 'ERR_PATH_NOT_FOUND' ,details: `${atomPath} - delete Atom failed`}
         }
         return {status: 'error',code: 'ERR_ATOM_INVALID' ,details: (error as Error).message}
     }
-    return {status: 'ok'}
+
+    const purgeRes = await purgeFromReferences(rootPath, [atomId], electronIds);
+    if(purgeRes.status !== 'ok') return {
+        status: 'ok',
+        data: undefined
+    };
+
+
+    return {
+        status: 'ok', 
+        data: purgeRes.data
+    }
 }

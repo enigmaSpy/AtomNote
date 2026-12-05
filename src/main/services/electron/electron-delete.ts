@@ -1,12 +1,15 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { Status } from "@shared/domain/types";
+import type { DeleteElectronResult, Status } from "@shared/domain/types";
 import { ElectronsDiscSchema } from "@shared/schemas/electron";
 import type { ElectronId } from "@shared/schemas/ids";
 import { isEacces, isEbusy, isEnoent, isEperm } from "@shared/utils/warning";
-import { rm } from "fs/promises";
-import { join } from "path";
+import { rm } from "node:fs/promises";
+import { purgeFromReferences } from "../references/purge-from-references";
+import { join } from "node:path";
 
-export async function deleteElectron(rootPath: string, atomName:string, electronId:ElectronId):Promise<Status<string[]>>{//TODO: Zwrócić aktualną tablicę tagów
+
+
+export async function deleteElectron(rootPath: string, atomName:string, electronId:ElectronId):Promise<Status<DeleteElectronResult>>{
     const atomPath = join(rootPath, atomName);
     const electronMetaPath = join(atomPath, '.atom_data', 'electrons.json')
     const readResult = await readJsonWithSchema(
@@ -38,18 +41,21 @@ export async function deleteElectron(rootPath: string, atomName:string, electron
             details: `electron not exists in electrons.json - ${electronMetaPath}`
         };
     }
+
     const electronsDict = readResult.data;
-    const updatedElectrons = {electronsDict};
+    const updatedElectrons = { ...electronsDict };
     delete updatedElectrons[electronId];
     const writeResult = await writeJsonWithSchema(
         electronMetaPath,
         ElectronsDiscSchema,
         updatedElectrons
     );
-    if(writeResult.status === 'write-failed') return {
-        status: 'error',
-        code: 'ERR_ELECTRON_DELETE_FAILED',
-        details: `Cannot delete electron | ID: ${electronId}`
+    if(writeResult.status !== 'ok') {
+        return {
+            status: 'error',
+            code: 'ERR_ELECTRON_DELETE_FAILED',
+            details: `Cannot delete electron | ID: ${electronId}`
+        }
     }
     try {        
         const filename = targetElectron.filename;
@@ -101,6 +107,22 @@ export async function deleteElectron(rootPath: string, atomName:string, electron
         }
         return status;
     }
-    const atomTags = [...new Set(Object.values(electronsDict).flatMap(({tags})=>tags))];
-    return {status: 'ok', data: atomTags}
+
+    const atomTags = [...new Set(Object.values(updatedElectrons).flatMap(({tags})=>tags))];
+    const purgeRes = await purgeFromReferences(rootPath, [], [electronId]);
+    if(purgeRes.status !== 'ok') {
+        console.warn(purgeRes);
+        return {
+            status: 'ok',
+            data: {
+                references: undefined,
+                atomTags
+            }
+    }}
+
+    
+    return {status: 'ok', data: {
+        references: purgeRes.data,
+        atomTags
+    }}
 }

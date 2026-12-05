@@ -1,11 +1,12 @@
 import type { AtomCreatePayload } from "@main/services/atom/atom-create";
-import type { DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
+import type { DeleteElectronResult, DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
 import type { ElectronsMetaDisc } from "./schemas/electron";
 import type { Flashcard } from "./schemas/flashcard";
-import type { ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids";
+import type { AtomId, ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids";
 import type { QuizQuestion } from "./schemas/quiz";
 import type { CreateAtomOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study";
-import type { ReferenceObject } from "./schemas/edges";
+import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges";
+
 
 export interface IpcApi{
     worldline:{
@@ -14,7 +15,7 @@ export interface IpcApi{
     },
     atom:{
         create(rootPath: string,name: string, domainName: string|null, content: AtomCreatePayload):Promise<Status<CreateAtomOutput>>;
-        delete(rootPath: string, name: string):Promise<Status>;
+        delete(rootPath: string, name: string, atomId: AtomId):Promise<Status<AtomReferencesDisk | undefined>>;
         rename(rootPath: string, oldAtomName: string, newAtomName: string):Promise<Status>
     },
     electron:{
@@ -22,7 +23,7 @@ export interface IpcApi{
         save(rootPath: string, atomName: string, filename:string, content: string): Promise<void>,
         create(rootPath: string, atomName: string, electronName: string):Promise<Status<ElectronsMetaDisc>>,
         rename(rootPath: string,atomName: string,electronId: ElectronId,newElectronName: string):Promise<Status<string>>,
-        delete(rootPath: string, atomName:string, electronId:ElectronId):Promise<Status<string[]>>,
+        delete(rootPath: string, atomName:string, electronId:ElectronId):Promise<Status<DeleteElectronResult>>,
         setTags(rootPath: string, atomName:string, electronId: ElectronId, tagNames: string[]):Promise<Status<UpdateElectronTagsReturn>>,
     },
     study:{

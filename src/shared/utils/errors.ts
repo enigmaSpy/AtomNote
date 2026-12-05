@@ -76,11 +76,11 @@ export type TagErrorCode =
 export type ReferenceErrorCode =
     | 'ERR_REFERENCE_NOT_FOUND'
     //| 'ERR_REFERENCE_ALREADY_EXISTS'
-    //| 'ERR_REFERENCE_INVALID'
+    | 'ERR_REFERENCE_INVALID'
     //| 'ERR_REFERENCE_CREATE_FAILED'
     //| 'ERR_REFERENCE_DELETE_FAILED'
-    //| 'ERR_REFERENCE_READ_FAILED'
-    //| 'ERR_REFERENCE_WRITE_FAILED';
+    | 'ERR_REFERENCE_READ_FAILED'
+    | 'ERR_REFERENCE_WRITE_FAILED';
 
 
 export type LinkErrorCode =

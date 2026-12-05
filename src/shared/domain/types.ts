@@ -85,3 +85,8 @@ export interface UpdateElectronTagsReturn {
 export type NodeRef = 
     | {type: 'atom', id: AtomId}
     | {type: 'electron', id: ElectronId};
+
+export interface DeleteElectronResult{
+    references: AtomReferencesDisk | undefined;
+    atomTags: string[]
+}
