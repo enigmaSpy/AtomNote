@@ -68,19 +68,19 @@ const ElectronNameInput = ({initialValue="", onSubmit, onClose}: ElectronNameInp
 
 export const CreateElectron = ({atomId}:{atomId:AtomId})=>{
     const {createElectron} = useWorldlineActions();
-    const {setCreatingElectron} = useUIActions();
+    const {setActiveUiMode} = useUIActions();
     
     return(
         <ElectronNameInput
             onSubmit={(name)=>createElectron(atomId, name)}
-            onClose={()=>setCreatingElectron(null)}
+            onClose={()=>setActiveUiMode(null)}
         />
     )
 }
 
 export const RenameElectron = ({atomId, electronId}:{atomId:AtomId, electronId: ElectronId})=>{
     const {renameElectron} = useWorldlineActions();
-    const {setEditingElectronRef} = useUIActions();
+    const {setActiveUiMode} = useUIActions();
     const electron = useWorldlineStore(
         state =>state.worldlineData
                 ?.worldline
@@ -93,7 +93,7 @@ if (!electron) return null;
         <ElectronNameInput
             initialValue={electron.filename.replace(/\.[^/.]+$/, "")}
             onSubmit={(name)=>renameElectron(atomId, electronId, name)}
-            onClose={()=>setEditingElectronRef(null)}
+            onClose={()=>setActiveUiMode(null)}
         />
     )
 }

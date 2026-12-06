@@ -8,23 +8,30 @@ import { AtomRenameInput } from "@renderer/features/worldline/components/inputs/
 import { CreateElectron } from "@renderer/features/worldline/components/inputs/ElectronNameInput";
 
 export const AtomItem = memo(({ atom }: { atom: AtomView }) => {
-    const {openContextMenu} = useUIActions();
+    const {setActiveUiMode} = useUIActions();
     const { setAtomPointer } = useWorldlineActions();
-    const isEditing = useUIStore(state=>state.editingAtomId === atom.meta.id);
-    const isCreatingElectron = useUIStore(state=>state.creatingElectron === atom.meta.id);
+    const isEditing = useUIStore(state=>{
+        return(state.uiMode?.type === 'editAtom' && state.uiMode.atomId === atom.meta.id)
+    });
+    const isCreatingElectron = useUIStore(state=>{
+        return (state.uiMode?.type === 'createElectron' && state.uiMode.atomId === atom.meta.id )
+    });
     const atomPointer = useWorldlineStore(state=>state.atomPointer);
 
     const handleContextMenu = useCallback((e:MouseEvent) => {
         e.preventDefault();
-        openContextMenu({
-            x: e.clientX,
-            y: e.clientY,
-            target: {
-                type: 'atom' as const,
-                atomId: atom.meta.id
-            }
+        setActiveUiMode({
+            type: 'contextMenu',
+            menu:{
+                x: e.clientX,
+                y: e.clientY,
+                target: {
+                    type: 'atom' as const,
+                    atomId: atom.meta.id
+                }
+            } 
         })
-    }, [atom.meta.id, openContextMenu]);
+    }, [atom.meta.id, setActiveUiMode]);
     const handleOnClick =()=>{
         if(atomPointer.electronId===null){
             setAtomPointer({atomId: atom.meta.id,electronId: null})

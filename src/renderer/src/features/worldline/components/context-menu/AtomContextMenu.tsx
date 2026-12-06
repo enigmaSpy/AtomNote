@@ -10,15 +10,19 @@ export const AtomContextMenu = ({atomId}:Props) => {
     const atom = useWorldlineStore(state => state.worldlineData?.worldline.atoms[atomId]);
 
     const {deleteAtom} = useWorldlineActions()
-    const {setEditingAtomId, closeContextMenu} = useUIActions()
+    //const {setEditingAtomId, closeContextMenu} = useUIActions()
+    const {setActiveUiMode, closeUiMode} = useUIActions()
     if (!atom) return null
 
     const handleRename =()=>{
-        closeContextMenu();
-        setEditingAtomId(atom.meta.id)        
+        closeUiMode();
+        setActiveUiMode({
+            type:'editAtom',
+            atomId: atomId
+        })
     }
     const handleDelete =()=>{
-        closeContextMenu();
+        closeUiMode();
         deleteAtom(atomId);
     }
     return (

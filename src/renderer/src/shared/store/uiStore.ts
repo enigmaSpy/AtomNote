@@ -1,17 +1,39 @@
 import type { AtomId, ElectronId } from "@shared/schemas/ids";
 import { create } from "zustand";
 
-export type ModalType = 'createAtom' | 'flashcardsSession' | 'quizzesSession' | 'referenceAtom' | 'referenceElectron' |null; //TODO remove References
+export type ModalType = 
+    |{modal:'createAtom'
+    } 
+    |{modal:'flashcardsSession'
+    } 
+    |{modal:'quizzesSession'
+    } 
+    |{modal:'referenceAtom'
+        sourceAtomId: AtomId
+    } 
+    |{modal:'referenceElectron'
+        sourceAtomId: AtomId
+    };
 export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview';
 export type ContextMenuTarget =
-    | {
+    |{
         type: "atom";
         atomId: AtomId;
     }
-    | {
+    |{
         type: "electron";
         atomId: AtomId;
         electronId: ElectronId;
+    }|{
+        type: 'reference';
+        sourceAtomId: AtomId;
+        refer: {
+            type: 'atom';
+            id: AtomId
+        }|{
+            type: 'electron';
+            id: ElectronId
+        }
     };
 
 export interface ContextMenuState {
@@ -19,68 +41,48 @@ export interface ContextMenuState {
     y: number;
     target: ContextMenuTarget;
 }
+export type ActiveOperation =
+    |{
+        type: 'modal',
+        uiType: ModalType
+    }|{
+        type: 'contextMenu';
+        menu: ContextMenuState
+    }|{
+        type: 'editAtom';
+        atomId: AtomId;
+    }|{
+        type: 'editElectron';
+        electronId: ElectronId;
+    }|{
+        type: 'createElectron';
+        atomId: AtomId;
+    }|null;
 interface UIStoreActions{
 
-    setModalType: (type:ModalType)=> void;
     setSidePanel: (type: SidePanelView)=>void;
-
-    openContextMenu: (payload: ContextMenuState) => void;
-    closeContextMenu: () => void;
-
-    //TODO: Przerobić to na jeden obiekt
-    setEditingAtomId: (atomId: AtomId|null)=>void;
-    setEditingElectronRef: (electronRef: ElectronRef | null)=>void;
-    setCreatingElectron:(atomId: AtomId|null)=>void;
-    setCreatingAtomReference:(atomId: AtomId|null)=>void;
-    setCreatingElectronReference:(atomId: AtomId|null)=>void;
-}
-type ElectronRef = {
-    atomId: AtomId,
-    electronId: ElectronId
+    setActiveUiMode:(ui:ActiveOperation)=>void;
+    closeUiMode:()=>void;
 }
 interface UIState{
-    contextMenu: ContextMenuState|null;
-    activeModal: ModalType;
+    uiMode: ActiveOperation|null;
     sidePanel: SidePanelView;
 
-    editingAtomId: AtomId|null;
-    editingElectron: ElectronRef | null;
-    creatingElectron: AtomId | null;
-    creatingAtomReference: AtomId |null;
-    //creatingElectronReference: ElectronId | null,
     actions: UIStoreActions;
 }
 
 export const useUIStore = create<UIState>((set)=>({
-    activeModal: null,
     sidePanel: 'meta',
-    contextMenu: null,
-    isCreateAtomOpen: false,
-    editingAtomId: null,
-    editingElectron: null,
-    creatingElectron: null,
-    creatingAtomReference: null,
-    creatingElectronReference: null,
+    uiMode: null,
     actions: {
-        
-        setModalType:(type)=>set({
-            activeModal: type
+        setActiveUiMode:(ui)=>set({
+            uiMode: ui
         }),
+    
         setSidePanel:(type)=>set({
             sidePanel: type
         }),
-        openContextMenu: (payload) =>set({ 
-            contextMenu: payload 
-        }),
-        closeContextMenu: () =>set({ 
-            contextMenu: null 
-        }),
-            
-        setEditingAtomId: (atomId) => set({editingAtomId: atomId}),
-        setEditingElectronRef: (electronRef)=> set({editingElectron: electronRef}),
-        setCreatingElectron:(atomId)=>set({creatingElectron: atomId}),
-        setCreatingAtomReference: (atomId)=>set({creatingAtomReference: atomId, activeModal:'referenceAtom'}),
-        setCreatingElectronReference: (atomId)=>set({creatingAtomReference: atomId, activeModal: 'referenceElectron'})
+        closeUiMode:()=>set({uiMode:null})
     }
 }));
 

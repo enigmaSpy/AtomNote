@@ -10,7 +10,7 @@ export const CreateAtomModal = () => {
 
     const [atomName, setAtomName] = useState("");
     const [atomDomain, setAtomDomain] = useState<string>("");
-    const [atomDomainId, setAtomDomainId] = useState<DomainId|null>(null);
+    const [atomDomainId, _] = useState<DomainId|null>(null);
     const [atomDescription, setAtomDescription] = useState("");
     const [createError, setCreateError] = useState<string|null>(null);
     const atomNameRef = useRef<HTMLInputElement>(null);

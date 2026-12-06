@@ -8,7 +8,7 @@ export const AtomRenameInput = ({atom}) => {
     const { renameAtom } = useWorldlineActions();
     const [atomError, setAtomError] = useState<string|null>(null);
     const [newAtomName, setNewAtomName] = useState(atom.name);
-    const {setEditingAtomId} = useUIActions();
+    const {setActiveUiMode} = useUIActions();
     const validationStatus = validateFileName(newAtomName);
     const renameInputRef = useRef<HTMLInputElement>(null);
     
@@ -23,10 +23,10 @@ export const AtomRenameInput = ({atom}) => {
                 setAtomError(renameResult.code)
                 return;
             }
-            setEditingAtomId(null);
+            setActiveUiMode(null);
         }else if(e.key === "Escape"){
             setNewAtomName(atom.name);
-            setEditingAtomId(null);
+            setActiveUiMode(null);
         }
     }
     useEffect(()=>{
@@ -44,7 +44,7 @@ export const AtomRenameInput = ({atom}) => {
             onKeyDown={handleKeyDown}
             ref={renameInputRef}
             placeholder="Nazwa atomu" 
-            onBlur={()=>setEditingAtomId(null)}
+            onBlur={()=>setActiveUiMode(null)}
         />        
     </>
   )

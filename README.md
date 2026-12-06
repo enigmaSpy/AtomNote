@@ -172,8 +172,8 @@ npm run dev
       - [ ] Delete
       - [ ] Study Session
   - [ ] Electron Links
-  - [ ] Atom & Electron References *(IPC, store actions & modals in progress; tree rendering pending)*
-  - [ ] Worldline Graph
+  - [x] Atom & Electron References 
+  - [ ] Worldline Graph *(in progress)*
   - [ ] Atom Graph
   - [ ] Artifact Cache (`__cache__/`)
   - [ ] Custom Markdown Components

@@ -21,13 +21,18 @@ export const  NoteMeta = () => {
     const quizzes = useStudyStore(state=>state.quizzes);
     const isQuizEmpty = Object.keys(quizzes).length === 0;
     const {ensureFlashcardSessions, ensureQuizSessions}=useStudySessionActions();
-    const {setSidePanel, setModalType} = useUIActions();
+    const {setSidePanel, setActiveUiMode} = useUIActions();
     const fileName = useActiveElectronName();
     
     const handleStartSession=(targetType: StudyType)=>{
         if (!activeElectronId) return;
         
-        setModalType('flashcardsSession');
+        setActiveUiMode({
+            type: 'modal',
+            uiType: {
+                modal:'flashcardsSession'
+            }
+        })
         if(targetType === 'flashcards'){
             ensureFlashcardSessions(activeElectronId, (Object.keys(flashcards) as FlashcardId[]));
         }else{

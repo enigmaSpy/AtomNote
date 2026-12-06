@@ -4,30 +4,35 @@ import type { ElectronView } from "@shared/domain/types";
 import { memo, useCallback } from "react";
 import { RenameElectron } from "@renderer/features/worldline/components/inputs/ElectronNameInput";
 
-export const ElectronTreeItem  = memo(({ electron, borrowedFrom }: { electron: ElectronView, borrowedFrom?:string }) => {
+export const ElectronTreeItem  = memo(({ electron }: { electron: ElectronView}) => {
     const { setAtomPointer } = useWorldlineActions();
-    const {openContextMenu} = useUIActions();
-    const editingElectron = useUIStore(s=>s.editingElectron);
+    const {setActiveUiMode} = useUIActions();
+    const editingElectron = useUIStore(state=>{
+        return (state.uiMode?.type === 'editElectron'&&state.uiMode.electronId === electron.id)
+    });
 
-    
     const handleSelect = useCallback(() => {
         setAtomPointer({atomId: electron.ownerAtomId, electronId: electron.id});
     }, [electron.ownerAtomId, electron.id, setAtomPointer]);
     const handleContextMenu = useCallback((e:React.MouseEvent) => {
             e.preventDefault();
-            openContextMenu({
-                x: e.clientX,
-                y: e.clientY,
-                target: {
-                    type: 'electron' as const,
-                    atomId: electron.ownerAtomId,
-                    electronId: electron.id
+            e.stopPropagation();
+            setActiveUiMode({
+                type: 'contextMenu',
+                menu: {
+                    x: e.clientX,
+                    y: e.clientY,
+                    target: {
+                        type: 'electron' as const,
+                        atomId: electron.ownerAtomId,
+                        electronId: electron.id
+                    }
                 }
             })
-        }, [electron.id, openContextMenu]);
+        }, [electron.id, setActiveUiMode]);
     return (
         <li>
-            {editingElectron?.atomId === electron.ownerAtomId && editingElectron.electronId === electron.id?(
+            {editingElectron?(
                     <RenameElectron atomId={electron.ownerAtomId} electronId={electron.id}/>
                 ):(
             <button 
@@ -37,7 +42,7 @@ export const ElectronTreeItem  = memo(({ electron, borrowedFrom }: { electron: E
                 className="truncate flex-1 w-full text-left"
                 aria-label="Otwórz elektron"
             >
-                {electron.filename.replace(/\.[^/.]+$/, "")}{borrowedFrom?`/${borrowedFrom}`:""} 
+                {electron.filename.replace(/\.[^/.]+$/, "")}
             </button>
         )}
         </li>

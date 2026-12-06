@@ -2,14 +2,18 @@ import { useUIActions } from "@renderer/shared/store/uiStore"
 import { useWorldlineActions } from "@renderer/features/worldline/store/worldlineStore";
 
 export const ElectronContextMenu = ({atomId, electronId}) => {
-  const {setEditingElectronRef,closeContextMenu}=useUIActions();
+  const {setActiveUiMode,closeUiMode}=useUIActions();
   const {deleteElectron} = useWorldlineActions();
   const handleRename=()=>{
-    closeContextMenu();
-    setEditingElectronRef({atomId, electronId});
+    closeUiMode();
+    //setEditingElectronRef({atomId, electronId});
+    setActiveUiMode({
+      type: 'editElectron',
+      electronId: electronId
+    })
   }
   const handleDelete=()=>{
-    closeContextMenu();
+    closeUiMode();
     deleteElectron(atomId, electronId);
   }
   return (

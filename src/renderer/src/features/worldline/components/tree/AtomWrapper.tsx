@@ -4,18 +4,18 @@ import type { AtomView } from "@shared/domain/types";
 
 import { ElectronTreeItem } from "./ElectronTreeItem";
 import { useUIStore } from "@renderer/shared/store/uiStore";
+import { ReferenceTreeItem } from "./ReferenceTreeItem";
 
 export const AtomWrapper = ({ atom }: { atom: AtomView }) => {
     const [isOpen, setIsOpen] = useState(false);
-    const isCreatingElectron = useUIStore(state=>state.creatingElectron === atom.meta.id);
+    const isCreatingElectron = useUIStore(state=>{
+        return(state.uiMode?.type === 'createElectron' && state.uiMode.atomId === atom.meta.id)
+    });
     const electrons = Object.values(atom.electrons);
-    //const referencedAtoms = atom.references.referencedAtoms ?? [];
 
     useEffect(()=>{
         if(isCreatingElectron){
             setIsOpen(true)
-        }else{
-            setIsOpen(false)
         }
     },[isCreatingElectron])
     return (
@@ -30,25 +30,13 @@ export const AtomWrapper = ({ atom }: { atom: AtomView }) => {
                 <AtomItem atom={atom}/>
             </div>
             {isOpen&&(<ul className="p-4">
+                <ReferenceTreeItem atomId={atom.meta.id}/>
                 {electrons.map(electron=>(
                     <ElectronTreeItem   
                         key={electron.id}
                         electron={electron}
                     />
                 ))}
-                {/*{referencedAtoms.map(atomId=>(
-                    <ReferencedAtom
-                        key={atomId}
-                        atomId={atomId}
-                    />
-                ))}
-                {electrons.length === 0 &&
-                    referencedAtoms.length === 0 && (
-                        <li className={styles.emptyElectron}>
-                            Brak zawartości
-                        </li>
-                    )
-                }*/}
             </ul>
         )}
         </li>

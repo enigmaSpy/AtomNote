@@ -3,10 +3,14 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AtomContextMenu } from "./AtomContextMenu";
 import { ElectronContextMenu } from "./ElectronContextMenu";
+import { AtomRefContextMenu } from "./AtomRefContextMenu";
+import { ElectronRefContextMenu } from "./ElectronRefContextMenu";
 
 export const GlobalContextMenu=()=>{
-    const menu = useUIStore(state=> state.contextMenu);
-    const {closeContextMenu} = useUIActions();
+    const menu = useUIStore(state=>{
+        return state.uiMode?.type==='contextMenu'?state.uiMode.menu:null;
+    });
+    const {closeUiMode} = useUIActions();
 
     const menuRef = useRef<HTMLDivElement>(null);
     useEffect(()=>{
@@ -14,13 +18,13 @@ export const GlobalContextMenu=()=>{
 
         const handlePointerDown = (e: PointerEvent)=>{
             if(menuRef.current&&!menuRef.current.contains(e.target as Node)){
-                closeContextMenu();
+                closeUiMode();
             }
         };
 
         const handleEscape = (e: KeyboardEvent)=>{
             if(e.key === 'Escape'){
-                closeContextMenu();
+                closeUiMode();
             }
         };
 
@@ -31,13 +35,14 @@ export const GlobalContextMenu=()=>{
             document.removeEventListener('pointerdown', handlePointerDown);
             document.removeEventListener('keydown', handleEscape);
         }
-    }, [menu, closeContextMenu]);
+    }, [menu, closeUiMode]);
     if (!menu) return null;
 
     return createPortal(
         <div
             ref={menuRef}
             role="menu"
+            onContextMenu={(e)=>e.preventDefault()}
             style={{
                 position: "fixed",
                 top: menu.y,
@@ -45,14 +50,17 @@ export const GlobalContextMenu=()=>{
                 zIndex: 9999
             }}
         >
-            {menu.target.type === "atom" ? (
-                <AtomContextMenu atomId={menu.target.atomId} />
-            ) : (
-                <ElectronContextMenu
+            {(menu.target.type === "atom")&& <AtomContextMenu atomId={menu.target.atomId} />}
+            {(menu.target.type === "electron")&& <ElectronContextMenu
                     atomId={menu.target.atomId}
                     electronId={menu.target.electronId}
-                />
-            )}
+            />}
+            {(menu.target.type === "reference"&&menu.target.refer.type==="atom")&&<AtomRefContextMenu 
+                sourceId={menu.target.sourceAtomId} refer={menu.target.refer}
+            />}
+            {(menu.target.type === "reference"&&menu.target.refer.type==="electron")&&<ElectronRefContextMenu 
+                sourceId={menu.target.sourceAtomId} refer={menu.target.refer}
+            />}
         </div>,
         document.body
     )
