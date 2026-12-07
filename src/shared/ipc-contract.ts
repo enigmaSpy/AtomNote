@@ -1,5 +1,4 @@
-import type { AtomCreatePayload } from "@main/services/atom/atom-create";
-import type { DeleteElectronResult, DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
+import type { AtomCreatePayload, DeleteElectronResult, Domain, DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
 import type { ElectronsMetaDisc } from "./schemas/electron";
 import type { Flashcard } from "./schemas/flashcard";
 import type { AtomId, ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids";
@@ -11,10 +10,10 @@ import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges";
 export interface IpcApi{
     worldline:{
         parse(rootPath: string):Promise<ParsedWorldline>
-        assignDomain(rootPath: string, domainName: string):Promise<Status<DomainsDict>>
+        assignDomain(rootPath: string, domainName: string, color: string):Promise<Status<DomainsDict>>
     },
     atom:{
-        create(rootPath: string,name: string, domainName: string|null, content: AtomCreatePayload):Promise<Status<CreateAtomOutput>>;
+        create(rootPath: string,name: string, domain: Domain, content: AtomCreatePayload):Promise<Status<CreateAtomOutput>>;
         delete(rootPath: string, name: string, atomId: AtomId):Promise<Status<AtomReferencesDisk | undefined>>;
         rename(rootPath: string, oldAtomName: string, newAtomName: string):Promise<Status>
     },

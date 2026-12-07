@@ -9,6 +9,7 @@ export type WorldlineId = Brand<string, 'WorldlineId'>
 
 export interface Domain {
     name: string;
+    color: string;
 }
 export type DomainsDict = Record<DomainId, Domain>;
 
@@ -34,6 +35,7 @@ export interface ElectronView{
 }
 
 export type ElectronsViewDict = Record<ElectronId, ElectronView>
+export type AtomCreatePayload = Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>
 
 
 export interface Worldline {

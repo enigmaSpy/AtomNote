@@ -1,30 +1,42 @@
 import { writeJsonWithSchema } from "@main/utils/json";
-import type { DomainsDict, Status } from "@shared/domain/types";
+import type { AtomCreatePayload, Domain, DomainsDict, Status } from "@shared/domain/types";
 import { AtomMetaSchema, type AtomMeta } from "@shared/schemas/atom";
 import { ElectronsDiscSchema } from "@shared/schemas/electron";
 import type { AtomId, DomainId } from "@shared/schemas/ids";
 import { isEexist } from "@shared/utils/warning";
 import { randomUUID } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { assignDomain } from "@main/services/worldline/worldline-domain-add";
 import type { CreateAtomOutput } from "@shared/domain/study";
+import { validateFileName } from "@shared/utils/fileName";
 
-export type AtomCreatePayload = Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>
 
 
-export  async function createAtom(rootPath:string, name: string, domainName:string|null, atomPayload:AtomCreatePayload):Promise<Status<CreateAtomOutput>>{
+export  async function createAtom(rootPath:string, name: string, domain: Domain, atomPayload:AtomCreatePayload):Promise<Status<CreateAtomOutput>>{
     const id= randomUUID() as AtomId;
+    const now = new Date().toISOString();
     const atomContent:AtomMeta ={
         ...atomPayload,
         id,
         domainId: null,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        createdAt: now,
+        updatedAt: now
+    }
+    const clearName = name.trim();
+    const validation = validateFileName(clearName);
+
+    if (!validation.valid) {
+        return {
+            status: 'error',
+            code: 'ERR_INVALID_NAME',
+            details: validation.reason
+        };
     }
 
+    const atomPath = join(rootPath, clearName);
     try {
-        await mkdir(join(rootPath, name),{recursive:false});
+        await mkdir(atomPath,{recursive:false});
     } catch (error) {
         if(isEexist(error)){
             return { 
@@ -40,59 +52,77 @@ export  async function createAtom(rootPath:string, name: string, domainName:stri
         };
     }
 
-    let domainId: DomainId|null;
-    let domainData: DomainsDict | null = null;
-    if(domainName && domainName.trim().length > 0){
-        const domainResult = await assignDomain(rootPath, domainName);
-        if(domainResult.status === 'ok'){
-            domainId = Object.keys(domainResult.data)[0] as DomainId;
+    let committed = false;
+    try {
+        let domainData: DomainsDict | null = null;
+        if(domain.name && domain.name.trim().length > 0){
+            const domainResult = await assignDomain(rootPath, domain.name, domain.color);
+
+            if(domainResult.status ==='error')return domainResult;
+            
+            const domainId = Object.keys(domainResult.data)[0] as DomainId;
             atomContent.domainId = domainId;
             domainData = domainResult.data;
         }
-    }
 
-    const atomMetaPath = join(rootPath, name,'.atom_data');
-    const atomWriteResult = await writeJsonWithSchema(
-        join(atomMetaPath, 'atom.json'),
-        AtomMetaSchema,
-        atomContent
-    );
-    if(atomWriteResult.status === 'write-failed'){
-        return {
-            status: "error", 
-            code: 'ERR_ATOM_META_WRITE_FAILED',
-            details: `${name} - ${rootPath}`
+        const atomMetaPath = join(atomPath, '.atom_data');
+        const atomWriteResult = await writeJsonWithSchema(
+            join(atomMetaPath, 'atom.json'),
+            AtomMetaSchema,
+            atomContent
+        );
+        if(atomWriteResult.status === 'write-failed'){
+            return {
+                status: "error", 
+                code: 'ERR_ATOM_META_WRITE_FAILED',
+                details: `${name} - ${rootPath}`
+            }
+        }else if(atomWriteResult.status === 'invalid'){
+            return {
+                status: "error", 
+                code: 'ERR_ATOM_META_INVALID',
+                details: `${name} - ${rootPath}`
+            }
         }
-    }else if(atomWriteResult.status === 'invalid'){
-        return {
-            status: "error", 
-            code: 'ERR_ATOM_META_INVALID',
-            details: `${name} - ${rootPath}`
+        const electronsWriteResult = await writeJsonWithSchema(
+            join(atomMetaPath, "electrons.json"),
+            ElectronsDiscSchema,
+            {}
+        );
+        if (electronsWriteResult.status === 'write-failed') {
+            return {
+                status: "error", 
+                code: 'ERR_ELECTRON_META_WRITE_FAILED',
+                details: `${name} - ${rootPath}`
+            };
+        }else if(electronsWriteResult.status === 'invalid'){
+            return {
+                status: "error", 
+                code: 'ERR_ELECTRON_META_INVALID',
+                details: `${name} - ${rootPath}`
+            }
         }
-    }
-    const electronsWriteResult = await writeJsonWithSchema(
-        join(atomMetaPath, "electrons.json"),
-        ElectronsDiscSchema,
-        {}
-    );
-    if (electronsWriteResult.status === 'write-failed') {
+        committed=true;
         return {
-            status: "error", 
-            code: 'ERR_ELECTRON_META_WRITE_FAILED',
-            details: `${name} - ${rootPath}`
+            status: "ok", 
+                data:{
+                atomMeta: atomContent,
+                domain: domainData
+            }
+        }
+    } catch (error) {
+        return {
+            status: 'error',
+            code: 'ERR_UNKNOWN',
+            details: (error as Error).message
         };
-    }else if(electronsWriteResult.status === 'invalid'){
-        return {
-            status: "error", 
-            code: 'ERR_ELECTRON_META_INVALID',
-            details: `${name} - ${rootPath}`
-        }
-    }
-    return {
-        status: "ok", 
-            data:{
-            atomMeta: atomContent,
-            domain: domainData
+    } finally{
+        if (!committed) {
+            try {
+                await rm(atomPath, { recursive: true, force: true });
+            } catch (cleanupError) {
+                console.error(`Rollback failed for ${atomPath}:`, cleanupError);
+            }
         }
     }
 }

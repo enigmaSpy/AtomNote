@@ -5,7 +5,7 @@ import { WorldlineMetaSchema } from "@shared/schemas/worldline";
 import { randomUUID } from "crypto";
 import { join } from "path";
 
-export async function assignDomain(rootPath:string, domainName: string):Promise<Status<DomainsDict>>{
+export async function assignDomain(rootPath:string, domainName: string, color: string):Promise<Status<DomainsDict>>{
     const worldlineMetaPath = join(rootPath, '.worldline_data', 'worldline.json');
     const readResult = await readJsonWithSchema(
         worldlineMetaPath,
@@ -51,7 +51,8 @@ export async function assignDomain(rootPath:string, domainName: string):Promise<
     const updatedDomains: DomainsDict={
         ...domains,
         [domainId]:{
-            name: clearName
+            name: clearName,
+            color
         }
     }
     
@@ -70,5 +71,5 @@ export async function assignDomain(rootPath:string, domainName: string):Promise<
             details: `${rootPath} - ${domainName}`
         }
     }
-    return {status: 'ok', data: {[domainId]: {name: clearName}}}
+    return {status: 'ok', data: {[domainId]: {name: clearName, color}}}
 }

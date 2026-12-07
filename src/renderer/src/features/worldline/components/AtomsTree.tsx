@@ -13,14 +13,22 @@ import { AtomWrapper } from "./tree/AtomWrapper";
  */
 export const AtomsTree = () => {
     const worldline = useWorldlineStore((state)=> state.worldlineData);
-    const {setModalType} = useUIActions();
+    const {setActiveUiMode} = useUIActions();
 
+    const handleCreate=()=>{
+        setActiveUiMode({
+            type: 'modal',
+            uiType: {
+                modal: 'createAtom'
+            }
+        })
+    }
     const atoms = Object.values(worldline?.worldline.atoms??{})
     return (
         <div>
             <button 
                 className={styles.newElectronBtn}
-                onClick={()=>setModalType('createAtom')}
+                onClick={handleCreate}
             >
                 + Dodaj Atom
             </button>

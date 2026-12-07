@@ -7,7 +7,7 @@ const api: IpcApi = {
     parse: (rootPath) => ipcRenderer.invoke(IPC_CHANNELS.WORLDLINE_PARSE, rootPath),
     //create()
 
-    assignDomain: (rootPath, domainName) => ipcRenderer.invoke(IPC_CHANNELS.WORDLINE_ASSIGNDOMAIN, rootPath, domainName),
+    assignDomain: (rootPath, domainName,color) => ipcRenderer.invoke(IPC_CHANNELS.WORDLINE_ASSIGNDOMAIN, rootPath, domainName,color),
   },
   electron:{
     read: (rootPath, atomName, filename) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_READ,  rootPath, atomName, filename),
@@ -18,7 +18,7 @@ const api: IpcApi = {
     setTags: (rootPath, atomName, electronId, tagNames)=> ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_SETTAGS, rootPath, atomName, electronId, tagNames),
   },
   atom:{
-    create: (rootPath, name, domainName, content)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_CREATE, rootPath, name, domainName, content),
+    create: (rootPath, name, domain, content)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_CREATE, rootPath, name, domain, content),
     delete: (rootPath, name, atomId)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_DELETE, rootPath, name, atomId),
     rename: (rootPath, oldAtomName, newAtomName)=>ipcRenderer.invoke(IPC_CHANNELS.ATOM_RENAME, rootPath, oldAtomName, newAtomName)
   },

@@ -1,4 +1,4 @@
-import type { AtomView, DeleteElectronResult, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
+import type { AtomView, DeleteElectronResult, Domain, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
 import type { AtomMeta } from '@shared/schemas/atom';
 import type { AtomId, ElectronId } from '@shared/schemas/ids';
 import { enableMapSet } from 'immer';
@@ -26,7 +26,7 @@ export type AtomPointer =
 interface WorldlineStoreActions{
     loadWorldline: (rootPath: string)=> Promise<void>;
 
-    createAtom: (atomContent:Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>, atomName:string, domainName: string|null)=>Promise<Status>;
+    createAtom: (atomContent:Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>, atomName:string, domain: Domain)=>Promise<Status>;
     renameAtom: (atomId:AtomId, newAtomName: string)=>Promise<Status>;
     deleteAtom: (atomId: AtomId)=>Promise<Status>;
 
@@ -68,6 +68,8 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             set({isLoading:true, error:null})
             try {
                 const parsed = await window.api.worldline.parse(rootPath);
+                console.log(parsed.worldline.domains);
+                
                 set({
                     worldlineData: parsed,
                     atomPointer:{
@@ -93,9 +95,12 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             const {worldlineData} = get();
             const rootPath = worldlineData?.worldline.rootPath;
             if (!rootPath) return;
-            set({
-                atomPointer: pointer
-            });
+            set((state)=>{
+                state.atomPointer = state.atomPointer.electronId === pointer.electronId?{
+                    atomId: pointer.atomId,
+                    electronId: null
+                }:pointer
+            })
         },
         clearWorldline: ()=>set({
             worldlineData: null,
@@ -107,7 +112,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             error: null,
         }),
         
-        createAtom: async(atomContent,atomName,domainName) => {
+        createAtom: async(atomContent,atomName,domain) => {
             const rootPath = get().worldlineData?.worldline.rootPath;
             if (!rootPath) {
                 return {
@@ -116,7 +121,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 };
             }
 
-            const createStatus =await window.api.atom.create(rootPath, atomName, domainName, atomContent);
+            const createStatus =await window.api.atom.create(rootPath, atomName, domain, atomContent);
             if (createStatus.status === 'error') {
                 return createStatus;
             }
@@ -125,7 +130,7 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 status: 'error',
                 code: 'ERR_ATOM_READ_FAILED'
             };
-            const {atomMeta, domain}: CreateAtomOutput = createStatus.data;
+            const {atomMeta, domain:domainRes}: CreateAtomOutput = createStatus.data;
 
             const newAtomData: AtomView = {
                 name: atomName,
@@ -139,8 +144,8 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 if (state.worldlineData.worldline.rootPath!== rootPath) return;
                 state.error = null;
                 state.worldlineData.worldline.atoms[atomMeta.id] = newAtomData;
-                if (domain) {
-                    Object.assign(state.worldlineData.worldline.domains,domain);
+                if (domainRes) {
+                    Object.assign(state.worldlineData.worldline.domains,domainRes);
                 }
             });
             return { status: 'ok' };
