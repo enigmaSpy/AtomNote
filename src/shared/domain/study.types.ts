@@ -1,8 +1,6 @@
-import type { AtomMeta } from "@shared/schemas/atom";
-import type { Flashcard } from "@shared/schemas/flashcard";
-import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
-import type { QuizQuestion } from "@shared/schemas/quiz";
-import type { DomainsDict } from "./types";
+import type { Flashcard } from "@shared/schemas/flashcard.schema";
+import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
+import type { QuizQuestion } from "@shared/schemas/quiz.schema";
 
 export type StudyType = 'flashcards' | 'quizzes';
 
@@ -33,9 +31,3 @@ export type StudyItemEntry =
 export type StudyItemEntryEdit=
     | { kind: 'flashcards'; content:  Partial<Omit<Flashcard, 'id'>>}
     | { kind: 'quizzes';    content: Partial<Omit<QuizQuestion, 'id'>>}
-
-
-export type CreateAtomOutput = {
-    atomMeta: AtomMeta
-    domain: DomainsDict | null
-}

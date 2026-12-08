@@ -1,4 +1,4 @@
-import type { AtomId, DomainId, ElectronId } from "@shared/schemas/ids";
+import type { AtomId, DomainId, ElectronId } from "@shared/schemas/ids.schema";
 
 interface BaseGraphNode{
     name: string;

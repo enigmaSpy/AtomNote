@@ -1,5 +1,5 @@
 import z from "zod";
-import { ElectronIdSchema, FlashcardIdSchema } from "./ids";
+import { ElectronIdSchema, FlashcardIdSchema } from "./ids.schema";
 
 export const FlashcardSchema = z.object({
   id: FlashcardIdSchema,

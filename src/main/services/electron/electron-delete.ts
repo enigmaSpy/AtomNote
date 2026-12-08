@@ -1,7 +1,8 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { DeleteElectronResult, Status } from "@shared/domain/types";
-import { ElectronsDiscSchema } from "@shared/schemas/electron";
-import type { ElectronId } from "@shared/schemas/ids";
+import type { DeleteElectronResult } from "@shared/domain/electron.types";
+import type { Status } from "@shared/domain/status.types";
+import { ElectronsDiscSchema } from "@shared/schemas/electron.schema";
+import type { ElectronId } from "@shared/schemas/ids.schema";
 import { isEacces, isEbusy, isEnoent, isEperm } from "@shared/utils/warning";
 import { rm } from "node:fs/promises";
 import { purgeFromReferences } from "../references/purge-from-references";

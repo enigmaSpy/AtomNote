@@ -1,8 +1,8 @@
 import { readJsonWithSchema } from "@main/utils/json";
-import type { StudyItemsPacket, StudyType } from "@shared/domain/study";
-import type { Status } from "@shared/domain/types";
-import { FlashcardsDiscSchema, type FlashcardDeck, type FlashcardsDisc } from "@shared/schemas/flashcard";
-import { QuizzesDiscSchema, type QuizDeck, type QuizzesDisc } from "@shared/schemas/quiz";
+import type { StudyItemsPacket, StudyType } from "@shared/domain/study.types";
+import type { Status } from "@shared/domain/status.types";
+import { FlashcardsDiscSchema, type FlashcardDeck, type FlashcardsDisc } from "@shared/schemas/flashcard.schema";
+import { QuizzesDiscSchema, type QuizDeck, type QuizzesDisc } from "@shared/schemas/quiz.schema";
 import { join } from "path";
 
 

@@ -1,5 +1,5 @@
 import { useUIActions } from "@renderer/shared/store/uiStore";
-import type { AtomId, ElectronId } from "@shared/schemas/ids";
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import type { MouseEvent } from "react";
 import {
     useWorldlineActions,

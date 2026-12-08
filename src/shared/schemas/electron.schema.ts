@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import { ElectronIdSchema } from './ids';
+import { ElectronIdSchema } from './ids.schema';
 
 export const ElectronMetaSchema = z.object({
     filename: z.string().min(1),

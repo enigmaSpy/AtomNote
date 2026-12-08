@@ -1,11 +1,11 @@
 import { writeJsonWithSchema } from "@main/utils/json";
-import type { Status } from "@shared/domain/types";
-import { FlashcardsDiscSchema, type FlashcardsDisc } from "@shared/schemas/flashcard";
-import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
-import { QuizzesDiscSchema, type QuizzesDisc } from "@shared/schemas/quiz";
+import type { Status } from "@shared/domain/status.types";
+import { FlashcardsDiscSchema, type FlashcardsDisc } from "@shared/schemas/flashcard.schema";
+import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
+import { QuizzesDiscSchema, type QuizzesDisc } from "@shared/schemas/quiz.schema";
 import { join } from "path";
 import { fetchFullStudyData } from "./electron-study-read";
-import type { StudyType } from "@shared/domain/study";
+import type { StudyType } from "@shared/domain/study.types";
 
 
 export async function deleteElectronStudy(rootPath: string, atomName: string, electronId:ElectronId, targetId: FlashcardId | QuizQuestionId, target: StudyType):Promise<Status>{

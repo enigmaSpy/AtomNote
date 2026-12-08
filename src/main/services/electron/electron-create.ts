@@ -1,7 +1,7 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { Status } from "@shared/domain/types";
-import { ElectronsDiscSchema, type ElectronMeta, type ElectronsMetaDisc } from "@shared/schemas/electron";
-import type { ElectronId } from "@shared/schemas/ids";
+import type { Status } from "@shared/domain/status.types";
+import { ElectronsDiscSchema, type ElectronMeta, type ElectronsMetaDisc } from "@shared/schemas/electron.schema";
+import type { ElectronId } from "@shared/schemas/ids.schema";
 import { isEexist, isEnotEmpty, isEperm } from "@shared/utils/warning";
 import { randomUUID } from "crypto";
 import { writeFile } from "fs/promises";

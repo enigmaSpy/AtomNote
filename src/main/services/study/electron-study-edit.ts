@@ -1,11 +1,11 @@
 import { writeJsonWithSchema } from "@main/utils/json";
-import { FlashcardsDiscSchema, type Flashcard } from "@shared/schemas/flashcard";
-import { QuizzesDiscSchema, type QuizQuestion } from "@shared/schemas/quiz";
+import { FlashcardsDiscSchema, type Flashcard } from "@shared/schemas/flashcard.schema";
+import { QuizzesDiscSchema, type QuizQuestion } from "@shared/schemas/quiz.schema";
 import { join } from "path";
 import { fetchFullStudyData } from "./electron-study-read";
-import type { StudyItemEntryEdit } from "@shared/domain/study";
-import type { Status } from "@shared/domain/types";
-import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
+import type { StudyItemEntryEdit } from "@shared/domain/study.types";
+import type { Status } from "@shared/domain/status.types";
+import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
 
 export async function editStudyData(rootPath: string, atomName: string, electronId: ElectronId, targetId:FlashcardId | QuizQuestionId, payload: StudyItemEntryEdit):Promise<Status>{
     const isFlashcards = payload.kind === 'flashcards';

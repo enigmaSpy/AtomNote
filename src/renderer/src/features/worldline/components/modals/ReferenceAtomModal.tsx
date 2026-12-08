@@ -1,6 +1,6 @@
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import type { AtomId } from "@shared/schemas/ids";
-import type { ErrorCode } from "@shared/utils/errors";
+import type { AtomId } from "@shared/schemas/ids.schema";
+import type { ErrorCode } from "@shared/domain/errors.types";
 import { useMemo, useState } from "react";
 import { ChoiceInput } from "@renderer/shared/ui/ChoiceInput";
 

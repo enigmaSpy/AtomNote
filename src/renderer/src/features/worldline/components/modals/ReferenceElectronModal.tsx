@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useWorldlineActions, useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore';
 import { ChoiceInput } from '@renderer/shared/ui/ChoiceInput';
-import type { AtomId, ElectronId } from '@shared/schemas/ids';
-import type { ElectronView } from '@shared/domain/types';
-import type { ErrorCode } from '@shared/utils/errors';
+import type { AtomId, ElectronId } from '@shared/schemas/ids.schema';
+import type { ElectronView } from '@shared/domain/electron.types';
+import type { ErrorCode } from '@shared/domain/errors.types';
 
 interface ReferenceElectronModalProps {
     atomId: AtomId;

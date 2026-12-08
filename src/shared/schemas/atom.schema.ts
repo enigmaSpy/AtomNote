@@ -1,5 +1,5 @@
 import z from "zod";
-import { AtomIdSchema, DomainIdSchema } from "./ids";
+import { AtomIdSchema, DomainIdSchema } from "./ids.schema";
 
 export const AtomMetaSchema = z.object({
     id: AtomIdSchema,

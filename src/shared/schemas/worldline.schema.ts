@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DomainIdSchema, WorldlineIdSchema } from './ids'
+import { DomainIdSchema, WorldlineIdSchema } from './ids.schema'
 
 
 export const WorldlineMetaSchema = z.object({

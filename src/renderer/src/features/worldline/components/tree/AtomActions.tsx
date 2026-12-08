@@ -1,6 +1,6 @@
 import { AddAtomBondSVG, AddCovalentAtomSVG, AddElectronSVG } from "@renderer/shared/icons/AtomIcons";
 import { useUIActions } from "@renderer/shared/store/uiStore";
-import type { AtomId } from "@shared/schemas/ids";
+import type { AtomId } from "@shared/schemas/ids.schema";
 import type { MouseEvent } from "react";
 import style from './AtomTree.module.css';
 

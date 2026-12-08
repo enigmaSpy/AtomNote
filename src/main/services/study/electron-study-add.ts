@@ -1,12 +1,12 @@
 import { writeJsonWithSchema } from "@main/utils/json";
 import { fetchFullStudyData } from "./electron-study-read";
-import { FlashcardsDiscSchema, type Flashcard, type FlashcardsDisc } from "@shared/schemas/flashcard";
+import { FlashcardsDiscSchema, type Flashcard, type FlashcardsDisc } from "@shared/schemas/flashcard.schema";
 import { join } from "path";
-import { QuizzesDiscSchema, type QuizQuestion, type QuizzesDisc  } from "@shared/schemas/quiz";
-import type { Status } from "@shared/domain/types";
+import { QuizzesDiscSchema, type QuizQuestion, type QuizzesDisc  } from "@shared/schemas/quiz.schema";
+import type { Status } from "@shared/domain/status.types";
 import { randomUUID } from "crypto";
-import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
-import type { StudyItemEntry } from "@shared/domain/study";
+import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
+import type { StudyItemEntry } from "@shared/domain/study.types";
 
 export async function addElectronStudyData(rootPath: string, atomName: string, electronId:string, payload:StudyItemEntry):Promise<Status<Flashcard|QuizQuestion>>{
     const fileName = payload.kind==='flashcards'? 'flashcards.json' : 'quizzes.json';

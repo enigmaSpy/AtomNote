@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import { ElectronIdSchema, QuizQuestionIdSchema } from './ids'
+import { ElectronIdSchema, QuizQuestionIdSchema } from './ids.schema'
 
 export const QuizQuestionSchema = z.object({//TODO: Scalić odpowiedź z  isTrue: boolean
   id: QuizQuestionIdSchema,

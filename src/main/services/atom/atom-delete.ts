@@ -1,8 +1,8 @@
 import { readJsonWithSchema } from "@main/utils/json";
-import type { Status } from "@shared/domain/types";
-import type { AtomReferencesDisk } from "@shared/schemas/edges";
-import { ElectronsDiscSchema } from "@shared/schemas/electron";
-import type { AtomId, ElectronId } from "@shared/schemas/ids";
+import type { Status } from "@shared/domain/status.types";
+import type { AtomReferencesDisk } from "@shared/schemas/edges.schema";
+import { ElectronsDiscSchema } from "@shared/schemas/electron.schema";
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import { isEnoent } from "@shared/utils/warning";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";

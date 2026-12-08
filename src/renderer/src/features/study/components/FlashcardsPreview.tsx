@@ -2,9 +2,9 @@ import { useStudyActions, useStudyStore } from '@renderer/features/study/store/s
 import styles from './Study.module.css'
 import { useMemo, useRef, useState } from 'react';
 import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore';
-import type { FlashcardId } from '@shared/schemas/ids';
-import type { ErrorCode } from '@shared/utils/errors';
-import type { StudyItemEntry } from '@shared/domain/study';
+import type { FlashcardId } from '@shared/schemas/ids.schema';
+import type { ErrorCode } from '@shared/domain/errors.types';
+import type { StudyItemEntry } from '@shared/domain/study.types';
 import { useUIActions } from '@renderer/shared/store/uiStore';
 import { useStudySessionActions } from '@renderer/features/study/store/studySessionStore';
 export const FlashcardsPreview = () => {

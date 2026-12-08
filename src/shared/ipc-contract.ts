@@ -1,10 +1,14 @@
-import type { AtomCreatePayload, DeleteElectronResult, Domain, DomainsDict, NodeRef, ParsedWorldline, Status, UpdateElectronTagsReturn } from "./domain/types";
-import type { ElectronsMetaDisc } from "./schemas/electron";
-import type { Flashcard } from "./schemas/flashcard";
-import type { AtomId, ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids";
-import type { QuizQuestion } from "./schemas/quiz";
-import type { CreateAtomOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study";
-import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges";
+import type { AtomCreatePayload, CreateAtomOutput } from "./domain/atom.types";
+import type { NodeRef } from "./domain/edges.types";
+import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
+import type { Status } from "./domain/status.types";
+import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
+import type { Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
+import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges.schema";
+import type { ElectronsMetaDisc } from "./schemas/electron.schema";
+import type { Flashcard } from "./schemas/flashcard.schema";
+import type { AtomId, ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids.schema";
+import type { QuizQuestion } from "./schemas/quiz.schema";
 
 
 export interface IpcApi{

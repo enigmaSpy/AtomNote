@@ -1,13 +1,14 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json"
-import { WorldlineMetaSchema, type WorldlineMeta } from "@shared/schemas/worldline"
+import { WorldlineMetaSchema, type WorldlineMeta } from "@shared/schemas/worldline.schema"
 import { createWarningCollector } from "@shared/utils/warning"
 import type { Dirent } from "node:fs"
 import { readdir } from "node:fs/promises"
 import { basename, join } from "node:path"
-import type { AtomDict, ParsedWorldline } from '../../../shared/domain/types'
+import type { AtomDict } from "@shared/domain/atom.types"
+import type { ParsedWorldline } from "@shared/domain/worldline.types"
 import { atomParse } from "../atom/atom-parser"
-import { AtomReferencesSchema, ElectronLinksSchema } from "@shared/schemas/edges"
-import type { AtomId, ElectronId, WorldlineId } from "@shared/schemas/ids"
+import { AtomReferencesSchema, ElectronLinksSchema } from "@shared/schemas/edges.schema"
+import type { AtomId, ElectronId, WorldlineId } from "@shared/schemas/ids.schema"
 import { randomUUID } from "node:crypto"
 
 /**

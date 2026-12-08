@@ -1,7 +1,8 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { Status, UpdateElectronTagsReturn } from "@shared/domain/types";
-import { ElectronsDiscSchema } from "@shared/schemas/electron";
-import type { ElectronId } from "@shared/schemas/ids";
+import type { UpdateElectronTagsReturn } from "@shared/domain/electron.types";
+import type { Status } from "@shared/domain/status.types";
+import { ElectronsDiscSchema } from "@shared/schemas/electron.schema";
+import type { ElectronId } from "@shared/schemas/ids.schema";
 import { join } from "path";
 
 export async function setElectronTags(rootPath: string, atomName:string, electronId: ElectronId, tagNames: string[]):Promise<Status<UpdateElectronTagsReturn>>{

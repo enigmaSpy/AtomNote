@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AtomItem } from "./AtomItem";
-import type { AtomView } from "@shared/domain/types";
+import type { AtomView } from "@shared/domain/atom.types";
 
 import { ElectronTreeItem } from "./ElectronTreeItem";
 import { useUIStore } from "@renderer/shared/store/uiStore";

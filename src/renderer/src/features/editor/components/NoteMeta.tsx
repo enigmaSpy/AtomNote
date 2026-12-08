@@ -4,8 +4,8 @@ import { NoteTags } from './NoteTags';
 import { useActiveElectronName } from '@renderer/features/worldline/hooks/useActiveElectronName';
 import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore';
 import { useStudySessionActions } from '@renderer/features/study/store/studySessionStore';
-import type { FlashcardId, QuizQuestionId } from '@shared/schemas/ids';
-import type { StudyType } from '@shared/domain/study';
+import type { FlashcardId, QuizQuestionId } from '@shared/schemas/ids.schema';
+import type { StudyType } from '@shared/domain/study.types';
 import { useUIActions } from '@renderer/shared/store/uiStore';
 
 /**

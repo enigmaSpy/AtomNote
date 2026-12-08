@@ -1,5 +1,5 @@
 import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore";
-import type { AtomView } from "@shared/domain/types";
+import type { AtomView } from "@shared/domain/atom.types";
 import { memo, useCallback, type MouseEvent } from "react";
 import style from './AtomTree.module.css'
 import { AtomActions } from "./AtomActions";

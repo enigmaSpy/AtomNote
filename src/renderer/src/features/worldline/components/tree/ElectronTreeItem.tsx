@@ -1,6 +1,6 @@
 import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore";
 import { useWorldlineActions } from "@renderer/features/worldline/store/worldlineStore";
-import type { ElectronView } from "@shared/domain/types";
+import type { ElectronView } from "@shared/domain/electron.types";
 import { memo, useCallback } from "react";
 import { RenameElectron } from "@renderer/features/worldline/components/inputs/ElectronNameInput";
 

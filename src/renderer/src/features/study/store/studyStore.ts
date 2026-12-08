@@ -1,6 +1,6 @@
-import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "@shared/domain/study";
-import type { Status } from "@shared/domain/types";
-import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
+import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "@shared/domain/study.types";
+import type { Status } from "@shared/domain/status.types";
+import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
 import { create } from "zustand";
 import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
 import { immer } from "zustand/middleware/immer";

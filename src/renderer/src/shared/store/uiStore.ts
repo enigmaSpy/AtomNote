@@ -1,4 +1,4 @@
-import type { AtomId, ElectronId } from "@shared/schemas/ids";
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import { create } from "zustand";
 
 export type ModalType = 

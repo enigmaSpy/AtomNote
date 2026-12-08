@@ -1,4 +1,4 @@
-import type { Status } from "@shared/domain/types";
+import type { Status } from "@shared/domain/status.types";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isEexist, isEnotEmpty, isEperm } from "../../shared/utils/warning";

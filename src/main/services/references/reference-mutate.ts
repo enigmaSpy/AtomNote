@@ -1,7 +1,8 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { NodeRef, Status } from "@shared/domain/types";
-import { AtomReferencesSchema, ElectronLinksSchema, type AtomReferencesDisk, type ElectronLinksDisk, type ReferenceObject } from "@shared/schemas/edges";
-import type { AtomId, ElectronId } from "@shared/schemas/ids";
+import type { NodeRef } from "@shared/domain/edges.types";
+import type { Status } from "@shared/domain/status.types";
+import { AtomReferencesSchema, ElectronLinksSchema, type AtomReferencesDisk, type ElectronLinksDisk, type ReferenceObject } from "@shared/schemas/edges.schema";
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import { join } from "node:path";
 
 type Op = 'add'|'remove';

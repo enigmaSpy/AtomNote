@@ -1,10 +1,10 @@
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import type { AtomMeta } from "@shared/schemas/atom";
-import type { DomainId } from "@shared/schemas/ids";
+import type { AtomMeta } from "@shared/schemas/atom.schema";
+import type { DomainId } from "@shared/schemas/ids.schema";
 import { validateFileName } from "@shared/utils/fileName";
 import { useRef, useState } from "react";
 import styles from '@renderer/features/worldline/components/Worldline.module.css';
-import type { AtomCreatePayload } from "@shared/domain/types";
+import type { AtomCreatePayload } from "@shared/domain/atom.types";
 import { randomColor } from "../../utils/randomColor";
 export const CreateAtomModal = () => {
     const domains = useWorldlineStore(state=> state.worldlineData?.worldline.domains);

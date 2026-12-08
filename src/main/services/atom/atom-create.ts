@@ -1,14 +1,15 @@
 import { writeJsonWithSchema } from "@main/utils/json";
-import type { AtomCreatePayload, Domain, DomainsDict, Status } from "@shared/domain/types";
-import { AtomMetaSchema, type AtomMeta } from "@shared/schemas/atom";
-import { ElectronsDiscSchema } from "@shared/schemas/electron";
-import type { AtomId, DomainId } from "@shared/schemas/ids";
+import type { AtomCreatePayload, CreateAtomOutput } from "@shared/domain/atom.types";
+import type { Status } from "@shared/domain/status.types";
+import type { Domain, DomainsDict } from "@shared/domain/worldline.types";
+import { AtomMetaSchema, type AtomMeta } from "@shared/schemas/atom.schema";
+import { ElectronsDiscSchema } from "@shared/schemas/electron.schema";
+import type { AtomId, DomainId } from "@shared/schemas/ids.schema";
 import { isEexist } from "@shared/utils/warning";
 import { randomUUID } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { assignDomain } from "@main/services/worldline/worldline-domain-add";
-import type { CreateAtomOutput } from "@shared/domain/study";
 import { validateFileName } from "@shared/utils/fileName";
 
 

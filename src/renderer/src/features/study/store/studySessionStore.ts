@@ -1,5 +1,5 @@
-import type { StudyType } from "@shared/domain/study";
-import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids";
+import type { StudyType } from "@shared/domain/study.types";
+import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 

@@ -1,5 +1,5 @@
-import { FlashcardsDiscSchema } from "@shared/schemas/flashcard";
-import { QuizzesDiscSchema } from "@shared/schemas/quiz";
+import { FlashcardsDiscSchema } from "@shared/schemas/flashcard.schema";
+import { QuizzesDiscSchema } from "@shared/schemas/quiz.schema";
 import { join } from "path";
 import { readJsonWithSchema } from "../../utils/json";
 

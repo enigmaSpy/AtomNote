@@ -1,7 +1,7 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { Status } from "@shared/domain/types";
-import { AtomReferencesSchema, type AtomReferencesDisk } from "@shared/schemas/edges";
-import type { AtomId, ElectronId } from "@shared/schemas/ids";
+import type { Status } from "@shared/domain/status.types";
+import { AtomReferencesSchema, type AtomReferencesDisk } from "@shared/schemas/edges.schema";
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import { join } from "path";
 
 export async function purgeFromReferences(rootPath: string, atomIds: AtomId[], electronIds: ElectronId[]):Promise<Status<AtomReferencesDisk|undefined>>{

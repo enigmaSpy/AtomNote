@@ -3,7 +3,7 @@ import { useState } from "react";
 import styles from './Study.module.css'
 import { useStudySessionActions, useStudySessionStore } from "@renderer/features/study/store/studySessionStore";
 import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import type { FlashcardId } from "@shared/schemas/ids";
+import type { FlashcardId } from "@shared/schemas/ids.schema";
 
 export const FlashcardSession = () => {
     const {nextFlashcardItem, ensureFlashcardSessions} = useStudySessionActions();

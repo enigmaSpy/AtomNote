@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AtomIdSchema, ElectronIdSchema } from './ids'
+import { AtomIdSchema, ElectronIdSchema } from './ids.schema'
 
 export const ReferenceObjectSchema = z.object({
     atoms: z.array(AtomIdSchema).default([]),

@@ -1,4 +1,4 @@
-import type { StructuralWarning, WarningReason } from "@shared/domain/types";
+import type { StructuralWarning, WarningReason } from "@shared/domain/warning.types";
 
 export interface WarningCollector{
     warnings: StructuralWarning[]

@@ -1,6 +1,10 @@
-import type { AtomView, DeleteElectronResult, Domain, DomainsDict, ElectronView, NodeRef, ParsedWorldline, Status } from '@shared/domain/types';
-import type { AtomMeta } from '@shared/schemas/atom';
-import type { AtomId, ElectronId } from '@shared/schemas/ids';
+import type { AtomView } from '@shared/domain/atom.types';
+import type { NodeRef } from '@shared/domain/edges.types';
+import type { DeleteElectronResult, ElectronView } from '@shared/domain/electron.types';
+import type { Status } from '@shared/domain/status.types';
+import type { Domain, DomainsDict, ParsedWorldline } from '@shared/domain/worldline.types';
+import type { AtomMeta } from '@shared/schemas/atom.schema';
+import type { AtomId, ElectronId } from '@shared/schemas/ids.schema';
 import { enableMapSet } from 'immer';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';

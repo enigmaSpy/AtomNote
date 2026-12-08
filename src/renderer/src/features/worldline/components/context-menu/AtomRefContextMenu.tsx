@@ -1,5 +1,5 @@
 import { useUIActions } from "@renderer/shared/store/uiStore";
-import type { AtomId } from "@shared/schemas/ids";
+import type { AtomId } from "@shared/schemas/ids.schema";
 import { useWorldlineActions } from "../../store/worldlineStore";
 
 interface AtomRefProps{

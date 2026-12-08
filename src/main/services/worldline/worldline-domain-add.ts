@@ -1,7 +1,8 @@
 import { readJsonWithSchema, writeJsonWithSchema } from "@main/utils/json";
-import type { DomainsDict, Status } from "@shared/domain/types";
-import type { DomainId } from "@shared/schemas/ids";
-import { WorldlineMetaSchema } from "@shared/schemas/worldline";
+import type { Status } from "@shared/domain/status.types";
+import type { DomainsDict } from "@shared/domain/worldline.types";
+import type { DomainId } from "@shared/schemas/ids.schema";
+import { WorldlineMetaSchema } from "@shared/schemas/worldline.schema";
 import { randomUUID } from "crypto";
 import { join } from "path";
 

@@ -1,5 +1,5 @@
 import z from "zod";
-import { WorldlineIdSchema } from "./ids";
+import { WorldlineIdSchema } from "./ids.schema";
 
 
 export const WorldlineRegistryEntrySchema = z.object({

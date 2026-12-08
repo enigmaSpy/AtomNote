@@ -1,7 +1,7 @@
 import { useUIActions } from "@renderer/shared/store/uiStore"
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore"
-import type { Status } from "@shared/domain/types"
-import type { AtomId, ElectronId } from "@shared/schemas/ids"
+import type { Status } from "@shared/domain/status.types"
+import type { AtomId, ElectronId } from "@shared/schemas/ids.schema"
 import { validateFileName } from "@shared/utils/fileName"
 import { useEffect, useRef, useState, type ComponentPropsWithRef} from "react"
 
