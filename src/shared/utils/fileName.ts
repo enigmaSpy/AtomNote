@@ -32,7 +32,7 @@ export function validateFileName(filename: string):ValidStatus{
             return {valid: false, reason: `Nazwa nie może się kończyć: ${TRAILING_FORBIDDEN.toString()}`}
         }
     }
-    if(trimmed.startsWith('_')||trimmed.startsWith('.')){
+    if(trimmed.startsWith('_')||trimmed.startsWith('.')||trimmed.startsWith('/')||trimmed.startsWith('\\')){
         return {valid: false, reason: `Nazwa nie może się zaczynać: ${TRAILING_FORBIDDEN.toString()}`}
     }
     return {valid: true}

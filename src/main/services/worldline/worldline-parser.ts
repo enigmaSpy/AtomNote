@@ -3,7 +3,7 @@ import { WorldlineMetaSchema, type WorldlineMeta } from "@shared/schemas/worldli
 import { createWarningCollector } from "@shared/utils/warning"
 import type { Dirent } from "node:fs"
 import { readdir } from "node:fs/promises"
-import { basename, join } from "node:path"
+import { join } from "node:path"
 import type { AtomDict } from "@shared/domain/atom.types"
 import type { ParsedWorldline } from "@shared/domain/worldline.types"
 import { atomParse } from "../atom/atom-parser"

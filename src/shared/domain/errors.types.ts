@@ -115,6 +115,7 @@ export type QuizErrorCode =
     //| 'ERR_QUIZ_QUESTION_INVALID'
     //| 'ERR_QUIZ_ANSWER_INVALID';
 
+export type RegistryErrorCode = | 'ERR_REGISTRY_INVALID' | 'ERR_WORLDLINE_ALREADY_REGISTERED'| 'ERR_REGISTRY_WRITE_FAILED'
 
 export type ErrorCode =
     | CommonErrorCode
@@ -125,4 +126,5 @@ export type ErrorCode =
     | ReferenceErrorCode
     | LinkErrorCode
     | FlashcardErrorCode
+    | RegistryErrorCode
     | QuizErrorCode;
