@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { DomainIdSchema } from './ids'
+import { DomainIdSchema, WorldlineIdSchema } from './ids'
 
 
 export const WorldlineMetaSchema = z.object({
+  id: WorldlineIdSchema,
   domains: z.record(DomainIdSchema, z.object({ 
     name: z.string(), 
     color: z.string().default('#64748b')
@@ -11,5 +12,6 @@ export const WorldlineMetaSchema = z.object({
   settings: z
         .record(z.string(), z.unknown())
         .default({})
-})
+});
 export type WorldlineMeta = z.infer<typeof WorldlineMetaSchema>
+

@@ -1,10 +1,8 @@
 import type { AtomMeta } from "@shared/schemas/atom";
 import type { AtomReferencesDisk, ElectronLinksDisk } from "@shared/schemas/edges";
 import type { AtomId, DomainId, ElectronId } from "@shared/schemas/ids";
+import type { WorldlineMeta } from "@shared/schemas/worldline";
 import type { ErrorCode } from "@shared/utils/errors";
-
-type Brand<T, B extends string>= T & {readonly __brand:B};
-export type WorldlineId = Brand<string, 'WorldlineId'>
 
 
 export interface Domain {
@@ -38,11 +36,11 @@ export type ElectronsViewDict = Record<ElectronId, ElectronView>
 export type AtomCreatePayload = Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>
 
 
-export interface Worldline {
-    id: WorldlineId
-    name: string
+export interface Worldline extends WorldlineMeta{
+    //id: WorldlineId
+    //name: string
     rootPath: string
-    domains: DomainsDict
+    //domains: DomainsDict
     atoms: AtomDict
     references: AtomReferencesDisk;
     links: ElectronLinksDisk;

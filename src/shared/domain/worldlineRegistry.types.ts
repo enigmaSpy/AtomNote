@@ -1,0 +1,1 @@
+export type WorldlineAvailability = |'available' | 'missing' | 'invalid' | 'inaccessible'|'id-mismatch';
