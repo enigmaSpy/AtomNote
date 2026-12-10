@@ -58,29 +58,35 @@ export type ActiveOperation =
         type: 'createElectron';
         atomId: AtomId;
     }|null;
+
+type UIView = 'garden'|'stream'
 interface UIStoreActions{
 
     setSidePanel: (type: SidePanelView)=>void;
     setActiveUiMode:(ui:ActiveOperation)=>void;
+    setActiveView: (view:UIView)=>void;
     closeUiMode:()=>void;
 }
 interface UIState{
     uiMode: ActiveOperation|null;
     sidePanel: SidePanelView;
-
+    activeView: UIView;
     actions: UIStoreActions;
 }
 
 export const useUIStore = create<UIState>((set)=>({
     sidePanel: 'meta',
     uiMode: null,
+    activeView: 'garden',
     actions: {
         setActiveUiMode:(ui)=>set({
             uiMode: ui
         }),
-    
         setSidePanel:(type)=>set({
             sidePanel: type
+        }),
+        setActiveView: (view)=>set({
+            activeView: view
         }),
         closeUiMode:()=>set({uiMode:null})
     }

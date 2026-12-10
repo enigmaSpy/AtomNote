@@ -3,17 +3,18 @@ import type { NodeRef } from "./domain/edges.types";
 import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
 import type { Status } from "./domain/status.types";
 import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
-import type { Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
+import type { CreateWorldlineRes, Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
+import type { RegistryEntryView } from "./domain/worldlineRegistry.types";
 import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges.schema";
 import type { ElectronsMetaDisc } from "./schemas/electron.schema";
 import type { Flashcard } from "./schemas/flashcard.schema";
-import type { AtomId, ElectronId, FlashcardId, QuizQuestionId } from "./schemas/ids.schema";
+import type { AtomId, ElectronId, FlashcardId, QuizQuestionId, WorldlineId } from "./schemas/ids.schema";
 import type { QuizQuestion } from "./schemas/quiz.schema";
 
 
 export interface IpcApi{
     worldline:{
-        parse(rootPath: string):Promise<ParsedWorldline>
+        //parse(rootPath: string):Promise<ParsedWorldline>
         assignDomain(rootPath: string, domainName: string, color: string):Promise<Status<DomainsDict>>
     },
     atom:{
@@ -41,11 +42,21 @@ export interface IpcApi{
     }
     helpers:{
         getPath(rootPath:string,atomName:string):Promise<string>;
+        pickDirectory():Promise<string|null>;
+    }
+    registry:{
+        unregisterWorldline(id: WorldlineId):Promise<Status>
+    }
+    useCase:{
+        listWorldlines():Promise<Status<RegistryEntryView[]>>;
+        createAndRegisterWorldline(dirName: string, name: string):Promise<Status<CreateWorldlineRes>>;
+        importWorldlineUseCase(rootPath: string): Promise<Status<CreateWorldlineRes>>,
+        openWorldline(id: WorldlineId):Promise<Status<ParsedWorldline>>
     }
 }
 
 export const IPC_CHANNELS = {
-    WORLDLINE_PARSE: 'worldline:parse',
+    //WORLDLINE_PARSE: 'worldline:parse',
     WORDLINE_ASSIGNDOMAIN: 'worldline:assignDomain',
 
     ATOM_CREATE: 'atom:create',
@@ -67,5 +78,13 @@ export const IPC_CHANNELS = {
     REFERENCES_ADD: 'references:study',
     REFERENCES_REMOVE: 'references:remove',
 
-    HELPERS_GETPATH: 'helpers:getPath'
+    HELPERS_GETPATH: 'helpers:getPath',
+    HELPERS_PICK_DIR: 'helpers:pickDirectory',
+
+    REGISTRY_UNREGISTER: 'registry:unregisterWorldline',
+
+    UC_LIST_WORLDLINE: 'useCase:listWorldlines',
+    UC_CREATE_AND_REGISTER: 'useCase:createAndRegisterWorldline',
+    UC_IMPORT_WORLDLINE: 'useCase:importWorldlineUseCase',
+    UC_OPEN_WORLDLINE: 'useCase:openWorldline'
 } as const

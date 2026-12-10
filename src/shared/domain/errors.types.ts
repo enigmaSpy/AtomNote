@@ -30,7 +30,8 @@ export type WorldlineErrorCode =
     | 'ERR_DOMAIN_INVALID'
     | 'ERR_DOMAIN_CREATE_FAILED'
     | 'ERR_DOMAIN_RENAME_FAILED'
-    | 'ERR_DOMAIN_ASSIGN_FAILED';
+    | 'ERR_DOMAIN_ASSIGN_FAILED'
+    | 'ERR_WORLDLINE_ID_MISMATCH'
 
 
 export type AtomErrorCode =
@@ -115,7 +116,11 @@ export type QuizErrorCode =
     //| 'ERR_QUIZ_QUESTION_INVALID'
     //| 'ERR_QUIZ_ANSWER_INVALID';
 
-export type RegistryErrorCode = | 'ERR_REGISTRY_INVALID' | 'ERR_WORLDLINE_ALREADY_REGISTERED'| 'ERR_REGISTRY_WRITE_FAILED'
+export type RegistryErrorCode = 
+    | 'ERR_REGISTRY_INVALID' 
+    | 'ERR_WORLDLINE_ALREADY_REGISTERED'
+    | 'ERR_REGISTRY_WRITE_FAILED'
+    | 'ERR_REGISTRY_LOAD_FAILED'
 
 export type ErrorCode =
     | CommonErrorCode

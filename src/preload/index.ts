@@ -4,9 +4,7 @@ import type { IpcApi } from '../shared/ipc-contract'
 
 const api: IpcApi = {
   worldline: {
-    parse: (rootPath) => ipcRenderer.invoke(IPC_CHANNELS.WORLDLINE_PARSE, rootPath),
-    //create()
-
+    //parse: (rootPath) => ipcRenderer.invoke(IPC_CHANNELS.WORLDLINE_PARSE, rootPath),
     assignDomain: (rootPath, domainName,color) => ipcRenderer.invoke(IPC_CHANNELS.WORDLINE_ASSIGNDOMAIN, rootPath, domainName,color),
   },
   electron:{
@@ -34,6 +32,16 @@ const api: IpcApi = {
   },
   helpers:{
     getPath: (rootPath, atomName)=>ipcRenderer.invoke(IPC_CHANNELS.HELPERS_GETPATH, rootPath, atomName),
+    pickDirectory: ()=>ipcRenderer.invoke(IPC_CHANNELS.HELPERS_PICK_DIR),
+  },
+  registry:{
+    unregisterWorldline: (id)=> ipcRenderer.invoke(IPC_CHANNELS.REGISTRY_UNREGISTER, id),
+  },
+  useCase:{
+    listWorldlines: ()=>ipcRenderer.invoke(IPC_CHANNELS.UC_LIST_WORLDLINE),
+    openWorldline: (id)=>ipcRenderer.invoke(IPC_CHANNELS.UC_OPEN_WORLDLINE, id),
+    createAndRegisterWorldline: (dirName, name)=> ipcRenderer.invoke(IPC_CHANNELS.UC_CREATE_AND_REGISTER, dirName, name),
+    importWorldlineUseCase: (rootPath)=> ipcRenderer.invoke(IPC_CHANNELS.UC_IMPORT_WORLDLINE, rootPath)
   }
 }
 

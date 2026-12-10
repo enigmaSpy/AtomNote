@@ -8,6 +8,7 @@ import { registerStudyIpc } from './ipc/study.ipc'
 import { registerHelpersIpc } from './ipc/helpers.ipc'
 import { registerAtomIpc } from './ipc/atom.ipc'
 import { registerReferencesIpc } from './ipc/references.ipc'
+import { registerUseCase } from './ipc/usecase.icp'
 
 function createWindow(): void {
   // Create the browser window.
@@ -24,7 +25,6 @@ function createWindow(): void {
       contextIsolation: true
     }
   })
-
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
   })
@@ -66,6 +66,7 @@ app.whenReady().then(() => {
   registerAtomIpc();
   registerHelpersIpc();
   registerReferencesIpc();
+  registerUseCase();
   createWindow();
 
   app.on('activate', function () {
