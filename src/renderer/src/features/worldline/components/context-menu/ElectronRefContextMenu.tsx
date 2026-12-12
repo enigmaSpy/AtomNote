@@ -1,6 +1,6 @@
 import { useUIActions } from "@renderer/shared/store/uiStore";
 import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
-import { useWorldlineActions } from "../../store/worldlineStore";
+import { useWorldlineActions } from "@renderer/features/worldline/store/worldlineStore";
 interface ElectronRefProps{
     sourceId: AtomId;
     refer:{

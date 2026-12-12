@@ -1,18 +1,153 @@
-.atomItem{
+.tree {
     display: flex;
-    justify-content:space-between;
-    align-items: center;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
 }
-.atomItem:hover .operationWrapper{
-    display: block;
-}
-.atomBtn{
-    background-color: aqua;
-    max-width: 50%;
-}
-.operationWrapper{
 
-    background-color: aquamarine;
-    max-width: 50%;
-    /*display: none;*/
+.header {
+    padding: 0 var(--space-1);
+}
+
+
+.rootList {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 var(--space-1);
+    min-width: 0;
+}
+
+.atomNode {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.atomRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    min-width: 0;
+    border-radius: var(--radius-sm);
+    transition: background-color var(--transition-fast);
+
+    &:hover {
+        background: var(--overlay-hover);
+    }
+
+    &:hover .atomActions,
+    &:focus-within .atomActions {
+        display: flex;
+    }
+}
+
+.atomTrigger {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    padding: var(--space-1) var(--space-2);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    text-align: left;
+
+    &:focus-visible {
+        outline: 2px solid var(--accent-focus-ring);
+        outline-offset: -2px;
+    }
+}
+
+.atomLabel {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.atomActions {
+    display: none;
+    align-items: center;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+.childrenList {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-left: var(--space-4);
+    padding: var(--space-1) 0;
+    min-width: 0;
+}
+
+.leafNode {
+    min-width: 0;
+}
+
+.leafButton {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-1) var(--space-2);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    transition: background-color var(--transition-fast);
+
+    &:hover {
+        background: var(--overlay-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--accent-focus-ring);
+        outline-offset: -2px;
+    }
+}
+
+.referenceButton {
+    color: var(--text-secondary);
+}
+
+.inlineInputNode {
+    min-width: 0;
+    padding: var(--space-1) 0;
+}
+
+.inlineInput {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.inlineTextInput {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font: inherit;
+
+    &:focus {
+        outline: none;
+        border-color: var(--accent-focus-ring);
+    }
+}
+
+.inlineError {
+    font-size: var(--font-size-xs);
+    color: var(--color-error);
+    white-space: normal;
 }

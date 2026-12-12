@@ -11,7 +11,7 @@ export const FlashcardsPreview = () => {
   type Side = 'front'|'back';
   
   const currentElectronId = useWorldlineStore(state => state.atomPointer.electronId);
-  const {setSidePanel} = useUIActions();
+  const {setSidePanel, setPanels} = useUIActions();
   const flashcardsDict = useStudyStore((state) => state.flashcards);
   const {addStudyData, deleteStudyData, editStudyData} = useStudyActions();
   const {closeSession}=useStudySessionActions();
@@ -118,12 +118,16 @@ const cancleEditHandle=()=>{
     }
     cancleEditHandle()
   }
-  
+  const handleBack=()=>{
+    setSidePanel('meta');
+    setPanels('left', {isCollapsed: false});
+    setPanels('right', {width: 350});
+  }
   
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <button className={styles.backButton} onClick={() => setSidePanel('meta')}>
+        <button className={styles.backButton} onClick={handleBack}>
           ← Wróć
         </button>
       </div>

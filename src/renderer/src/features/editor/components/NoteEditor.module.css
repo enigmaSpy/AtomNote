@@ -1,7 +1,6 @@
 /*TODO: Podmianka statycznych kolorów*/
 .noteWrapper{
-  width: calc(100svw - 20ch - 40ch);
-  max-width: calc(100svw - 20ch - 40ch);
+  
   overflow-y: auto;
   position: relative;
   word-break: break-all;

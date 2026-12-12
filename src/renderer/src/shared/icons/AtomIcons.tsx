@@ -46,3 +46,18 @@ export const AddAtomBondSVG = (props: IconProps)=>(
         <path className="ic-badge" d="M19 2.5v5M16.5 5h5" />
     </IconBase>
 );
+
+export const AtomSVG = (props: IconProps) => (
+    <IconBase {...props}>
+        <circle className="ic-nucleus" cx="12" cy="12" r="1.25" fill="currentColor" />
+        <ellipse className="ic-orbit" cx="12" cy="12" rx="10" ry="4" />
+        <ellipse className="ic-orbit" cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
+        <ellipse className="ic-orbit" cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
+    </IconBase>
+);
+export const ElectronSVG = (props: IconProps) => (
+    <IconBase {...props}>
+        <circle className="ic-body" cx="12" cy="12" r="8" />
+        <path className="ic-charge" d="M8.5 12h7" />
+    </IconBase>
+);

@@ -25,9 +25,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-button{
-  cursor: pointer;
-}
 .searchInput {
   width: 100%;
   padding: 0.6rem 0.9rem;
@@ -88,30 +85,177 @@ button{
   transition: all 1s ease-in;
 }
 
-  
-  .icon-btn {
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+.btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 6px;
-    border: 0;
-    background: none;
-    color: inherit;
-    font-size: 24px; /* rozmiar ikony*/
-    cursor: pointer;
-    transition: stroke 1s ease-in;
+    gap: 8px;
+
+    padding: 8px 14px;
+    min-height: 34px;
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+  
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+
+    white-space: nowrap;
+    user-select: none;
+
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        opacity 150ms ease;
+
+    &:hover:not(:disabled) {
+        background: var(--btn-hover-bg);
+        color: var(--btn-hover-color);
+    }
+
+    &:active:not(:disabled) {
+        background: var(--btn-active-bg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--accent-focus-ring);
+        outline-offset: 2px;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    & svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+}
+.btn-secondary {
+  --btn-bg: var(--bg-surface-2);
+  --btn-color: var(--text-primary);
+  --btn-border: var(--border-strong);
+  --btn-hover-bg: var(--accent-tonal-bg);
+  --btn-hover-color: var(--accent-default);
+  --btn-active-bg: var(--accent-tonal-hover);
+}
+.btn-tonal {
+  --btn-bg: var(--accent-tonal-bg);
+  --btn-color: var(--accent-default);
+  --btn-border: transparent;
+  --btn-hover-bg: var(--accent-tonal-hover);
+  --btn-hover-color: var(--accent-default);
+  --btn-active-bg: color-mix(
+      in srgb,
+      var(--accent-tonal-hover),
+      var(--accent-default) 12%
+    );
+}
+
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-color: var(--text-secondary);
+  --btn-border: transparent;
+  --btn-hover-bg: var(--overlay-hover);
+  --btn-hover-color: var(--text-primary);
+  --btn-active-bg: var(--accent-tonal-bg);
+}
+.btn-danger {
+  --btn-bg: var(--color-error-tonal);
+  --btn-color: var(--color-error);
+  --btn-border: transparent;
+  --btn-hover-bg: color-mix(
+      in srgb,
+      var(--color-error-tonal),
+      var(--color-error) 12%
+    );
+  --btn-active-bg: color-mix(
+    in srgb,
+    var(--color-error-tonal),
+    var(--color-error) 24%
+  );
+}
+.btn-sm {
+  min-height: 28px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  & svg {
+      width: 14px;
+      height: 14px;
   }
-  .icon-btn svg { display: block; }
-  .ic-dot {
-    fill: currentColor;
-    stroke: none;
+}
+
+.btn-lg {
+  min-height: 42px;
+  padding: 10px 20px;
+  font-size: 1rem;
+  & svg {
+      width: 18px;
+      height: 18px;
   }
-  .ic-badge {
-    stroke: var(--text-secondary);
-  } 
-   .icon-btn:hover .ic-badge {
-    stroke: var(--accent-default);
-  } 
-  .icon-btn:hover  .ic-entangle{
-    color: var(--accent-default);
-  } 
+}
+.btn-full {
+    width: 100%;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  & svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+  }
+
+  &:hover:not(:disabled) {
+      background: var(--overlay-hover);
+      color: var(--text-primary);
+  }
+
+  &:active:not(:disabled) {
+      background: var(--accent-tonal-bg);
+      color: var(--accent-default);
+  }
+
+  &:focus-visible {
+      outline: 2px solid var(--accent-focus-ring);
+      outline-offset: 2px;
+  }
+
+  &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+  }
+  &[aria-pressed="true"] {
+      background: var(--accent-tonal-bg);
+      color: var(--accent-default);
+  }
+}

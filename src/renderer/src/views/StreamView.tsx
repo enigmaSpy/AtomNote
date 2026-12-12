@@ -1,10 +1,7 @@
-/**
- * Widok Potoku
- * 
- * @returns Zwraca widok Potoku (Notatkinieustrukturyzowane)
-*/
-export const StreamView = () => {
+export function StreamView() {
   return (
-    <div>StreamView</div>
-  )
+    <div>
+      Stream
+    </div>
+  );
 }

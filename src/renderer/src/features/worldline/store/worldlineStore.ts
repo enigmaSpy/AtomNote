@@ -1,10 +1,12 @@
+import { useUIStore } from '@renderer/shared/store/uiStore';
 import type { AtomView } from '@shared/domain/atom.types';
 import type { NodeRef } from '@shared/domain/edges.types';
 import type { DeleteElectronResult, ElectronView } from '@shared/domain/electron.types';
 import type { Status } from '@shared/domain/status.types';
 import type { Domain, DomainsDict, ParsedWorldline } from '@shared/domain/worldline.types';
+import type { RegistryEntryView } from '@shared/domain/worldlineRegistry.types';
 import type { AtomMeta } from '@shared/schemas/atom.schema';
-import type { AtomId, ElectronId } from '@shared/schemas/ids.schema';
+import type { AtomId, ElectronId, WorldlineId } from '@shared/schemas/ids.schema';
 import { enableMapSet } from 'immer';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
@@ -28,7 +30,11 @@ export type AtomPointer =
         electronId: null
     }
 interface WorldlineStoreActions{
-    loadWorldline: (rootPath: string)=> Promise<void>;
+    fetchRegistry:()=>Promise<Status>;
+    openWorldline:(id: WorldlineId)=>Promise<Status>;
+    createWorldline: (dirName: string, name: string)=>Promise<Status>;
+    importWorldline: (rootPath: string)=>Promise<Status>;
+    unregisterWorldline: (id: WorldlineId)=>Promise<Status>;
 
     createAtom: (atomContent:Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>, atomName:string, domain: Domain)=>Promise<Status>;
     renameAtom: (atomId:AtomId, newAtomName: string)=>Promise<Status>;
@@ -46,10 +52,11 @@ interface WorldlineStoreActions{
     addAtomReference: (atomId: AtomId, target: NodeRef)=>Promise<Status>;
     removeAtomReference: (atomId:AtomId, taret: NodeRef)=>Promise<Status>;
 
-    clearWorldline: ()=>void;
+    closeWorldline: ()=>void;
     clearError: ()=>void;
 }
 interface WorldlineStore{
+    registry: RegistryEntryView[]
     worldlineData: ParsedWorldline | null;
     isLoading: boolean;
     atomPointer: AtomPointer;
@@ -59,6 +66,7 @@ interface WorldlineStore{
 }
 
 export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
+    registry: [],
     worldlineData: null,
     isLoading: false,
     atomPointer: {
@@ -68,32 +76,46 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
     error: null,
     
     actions:{
-        loadWorldline: async (rootPath: string)=>{
-            set({isLoading:true, error:null})
-            try {
-                const parsed = await window.api.worldline.parse(rootPath);
-                console.log(parsed.worldline.domains);
-                
-                set({
-                    worldlineData: parsed,
-                    atomPointer:{
-                        atomId: null,
-                        electronId: null
-                    }
-                });
-            } catch (error) {
-                set({
-                    worldlineData: null ,
-                    error: (error as Error).message,
-                    atomPointer:{
-                        atomId: null,
-                        electronId: null
-                    }
-                });
-            }finally{
-                set({isLoading:false})
-                
-            }
+        fetchRegistry: async()=>{
+            
+            const result = await window.api.useCase.listWorldlines()
+            if(result.status==='ok') set(state=>{
+                state.registry = result.data
+            });
+            return result;
+        },
+        openWorldline: async(id)=>{
+            const openResult = await window.api.useCase.openWorldline(id);
+            if(openResult.status === 'error') return openResult;
+            useUIStore.getState().actions.closeUiMode();
+            set(state=>{
+                state.worldlineData = openResult.data,
+                state.atomPointer = {atomId: null, electronId: null},
+                state.error = null
+            });
+            const actions = get().actions;
+            await actions.fetchRegistry();
+            return {status: 'ok'}
+        },
+        createWorldline: async(dirName, name)=>{
+            const createResult = await window.api.useCase.createAndRegisterWorldline(dirName, name);
+            if(createResult.status === 'error') return createResult;
+            const actions = get().actions;
+            const openResult = await actions.openWorldline(createResult.data.id)
+            if(openResult.status === 'error') return openResult;
+            return {status: 'ok'}
+        },
+        importWorldline: async(rootPath)=>{
+            const importResult = await window.api.useCase.importWorldlineUseCase(rootPath);
+            if(importResult.status === 'error') return importResult;
+            const actions = get().actions;
+            const openResult = await actions.openWorldline(importResult.data.id);
+            if(openResult.status === 'error') return openResult;
+            return {status: 'ok'}
+        },
+        unregisterWorldline: async(id)=>{
+
+            return {status: 'ok'}
         },
         setAtomPointer: (pointer)=> {
             const {worldlineData} = get();
@@ -106,16 +128,6 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 }:pointer
             })
         },
-        clearWorldline: ()=>set({
-            worldlineData: null,
-            atomPointer: {
-                atomId: null,
-                electronId: null
-            },
-            isLoading: false,
-            error: null,
-        }),
-        
         createAtom: async(atomContent,atomName,domain) => {
             const rootPath = get().worldlineData?.worldline.rootPath;
             if (!rootPath) {
@@ -478,6 +490,17 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             
             return {status: 'ok'}
         },
+        closeWorldline: ()=>{
+            useUIStore.getState().actions.closeUiMode();
+            set({
+            worldlineData: null,
+            atomPointer: {
+                atomId: null,
+                electronId: null
+            },
+            isLoading: false,
+            error: null,
+        })},
         clearError:()=>set({error:null}),  
     },
     

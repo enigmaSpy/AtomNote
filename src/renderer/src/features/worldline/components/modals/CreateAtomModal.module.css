@@ -1,0 +1,7 @@
+.createAtomForm {
+    display: flex;
+    flex-direction: column;
+    justify-content: right;
+    align-items: end;
+    gap: 0.2em;
+}

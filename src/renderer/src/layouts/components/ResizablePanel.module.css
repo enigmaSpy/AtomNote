@@ -1,0 +1,56 @@
+.panel{
+    position: relative;
+    flex-shrink: 0;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    background: var(--bg-surface-1);
+    transition: width 180ms ease;
+    
+    &[data-side="left"]{
+        border-right: 1px solid var(--border-subtle);
+        & .resizeHandle{
+            right: 0;
+        }
+    }
+
+    &[data-side="right"]{
+        border-left: 1px solid var(--border-subtle);
+        & .resizeHandle{
+            left: 0;
+        }
+    }
+    &[data-resizing="true"]{
+        transition: none;
+        user-select: none;
+        & .resizeHandle{
+            background: var(--accent-default);
+        }
+    }
+}
+
+.content{
+    height: 100%;
+    min-width: 0;
+    overflow: auto;
+}
+.resizeHandle{
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    transition: background 100ms ease;
+
+    &:hover{
+        background: var(--accent-default);
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .panel {
+        transition: none;
+    }
+}

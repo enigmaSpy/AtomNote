@@ -6,7 +6,8 @@ import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineS
 import { useStudySessionActions } from '@renderer/features/study/store/studySessionStore';
 import type { FlashcardId, QuizQuestionId } from '@shared/schemas/ids.schema';
 import type { StudyType } from '@shared/domain/study.types';
-import { useUIActions } from '@renderer/shared/store/uiStore';
+import { useUIActions, useUIStore } from '@renderer/shared/store/uiStore';
+import { useRef } from 'react';
 
 /**
  * Widok ten jest panelem, który umożliwa odtworzenie, stworzenie, edycję i usunięcie pytań i fiszek.
@@ -21,9 +22,14 @@ export const  NoteMeta = () => {
     const quizzes = useStudyStore(state=>state.quizzes);
     const isQuizEmpty = Object.keys(quizzes).length === 0;
     const {ensureFlashcardSessions, ensureQuizSessions}=useStudySessionActions();
-    const {setSidePanel, setActiveUiMode} = useUIActions();
+    const {setPanels, setSidePanel, setActiveUiMode} = useUIActions();
     const fileName = useActiveElectronName();
     
+    const handlePreview =(type: "flashcardsPreview" | "quizzesPreview")=>{
+        setPanels('left', {isCollapsed: true});
+        setPanels('right', {width: 700})
+        setSidePanel(type);
+    }
     const handleStartSession=(targetType: StudyType)=>{
         if (!activeElectronId) return;
         
@@ -45,7 +51,7 @@ export const  NoteMeta = () => {
             <h3>{fileName??"Błąd odczytu nazwy atomu"}</h3>
             <NoteTags/>
             <div>
-                <button onClick={()=>setSidePanel('flashcardsPreview')}>
+                <button onClick={()=>handlePreview('flashcardsPreview')}>
                     {!isFlashcardEmpty  ? "Edytuj Fiszki":"Stwórz Fiszki"}
                 </button>
                 {!isFlashcardEmpty? 
@@ -64,7 +70,7 @@ export const  NoteMeta = () => {
                 </button>
                 {!isQuizEmpty? 
                     (
-                        <button onClick={()=>setSidePanel('quizzesPreview')}>
+                        <button onClick={()=>handlePreview('quizzesPreview')}>
                             ▶
                         </button>
                     ):

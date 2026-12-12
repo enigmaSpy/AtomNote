@@ -1,33 +1,31 @@
-import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import { AtomsTree } from "./AtomsTree";
-import styles from './Worldline.module.css'
-import clsx from "clsx";
-/**
- * Nawigacja plików (na razie statyczna ścieżka)
- * 
- * @returns Zwraca nawigację notatek 
- */
-//TODO: Zmiana ścieżki statycznej na automatyczną
-type Props = {
-    collapsed?: boolean;
-    className?: string;
-    
-}
-export const WorldlineLeftBar = ({collapsed,className}:Props) => {
-    const { worldlineData, isLoading, actions } = useWorldlineStore();
-    if (isLoading) return <div className="cursor-progress">Pobieranie struktury Atomów...</div>;
+import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore'
+import type { JSX } from 'react'
+import { WorldlineManagerPanel } from './manager/WorldlineManagerPanel'
+import { AtomTree } from './tree/AtomTree'
+import styles from './WorldlineLeftBar.module.css'
+import { useUIStore } from '@renderer/shared/store/uiStore'
 
-    return (
-        <nav className={clsx(styles.leftPanel, collapsed? styles.navCollapsed:styles.navOpen, className)}>
-            <button 
-                onClick={() => actions.loadWorldline('C:/dev/worldline-test')}>
-                Załaduj Worldline
-            </button>
-            <div >
-                {worldlineData?.worldline.atoms && (
-                    <AtomsTree />
-                )}
-            </div>    
-        </nav>
-    );
+/**
+ * Nawigacja plików aktywnego Worldline.
+ */
+export const WorldlineLeftBar = (): JSX.Element => {
+  const worldlineData = useWorldlineStore((state) => state.worldlineData);
+  const isLoading = useWorldlineStore((state) => state.isLoading);
+  const sidePanel = useUIStore(state=>state.sidePanel);
+  if (isLoading) {
+    return <div className="cursor-progress">Pobieranie struktury Atomów...</div>
+  }
+
+  return (
+    <nav className={styles.sidebar} aria-label="Nawigacja Worldline">
+      {sidePanel ==='meta' &&<WorldlineManagerPanel />}
+      <div className={styles.content}>
+        {worldlineData?.worldline.atoms ? (
+          <AtomTree />
+        ) : (
+          <p className={styles.emptyState}>Otwórz Worldline</p>
+        )}
+      </div>
+    </nav>
+  )
 }

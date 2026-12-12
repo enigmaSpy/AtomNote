@@ -142,9 +142,9 @@ npm run dev
 - [x] Markdown Editor with live GFM preview and debounced autosave
 - [ ] **Garden View**
   - Worldline:
-    - [ ] Create
+    - [x] Create
     - [x] Read (Parse)
-    - [ ] Update
+    - [x] Update
     - [ ] Delete
   - Atom:
     - [x] Create

@@ -15,6 +15,13 @@ export type ModalType =
         sourceAtomId: AtomId
     };
 export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview';
+
+interface PanelState {width: number; isCollapsed: boolean}
+export interface PanelsState{
+    left: PanelState;
+    right: PanelState;
+}
+
 export type ContextMenuTarget =
     |{
         type: "atom";
@@ -35,6 +42,7 @@ export type ContextMenuTarget =
             id: ElectronId
         }
     };
+
 
 export interface ContextMenuState {
     x: number;
@@ -65,6 +73,7 @@ interface UIStoreActions{
     setSidePanel: (type: SidePanelView)=>void;
     setActiveUiMode:(ui:ActiveOperation)=>void;
     setActiveView: (view:UIView)=>void;
+    setPanels: (side:'left'|'right', panel: Partial<PanelState>)=>void;
     closeUiMode:()=>void;
 }
 interface UIState{
@@ -72,12 +81,23 @@ interface UIState{
     sidePanel: SidePanelView;
     activeView: UIView;
     actions: UIStoreActions;
+    panels: PanelsState;
 }
 
 export const useUIStore = create<UIState>((set)=>({
     sidePanel: 'meta',
     uiMode: null,
     activeView: 'garden',
+    panels:{
+        left:{
+            width: 180,
+            isCollapsed: false
+        },
+        right:{
+            width: 240,
+            isCollapsed: false
+        }
+    },
     actions: {
         setActiveUiMode:(ui)=>set({
             uiMode: ui
@@ -88,6 +108,12 @@ export const useUIStore = create<UIState>((set)=>({
         setActiveView: (view)=>set({
             activeView: view
         }),
+        setPanels:(side, panel)=>set(state=>({
+            panels: {
+                ...state.panels,
+                [side]:{...state.panels[side], ...panel}
+            }
+        })),
         closeUiMode:()=>set({uiMode:null})
     }
 }));

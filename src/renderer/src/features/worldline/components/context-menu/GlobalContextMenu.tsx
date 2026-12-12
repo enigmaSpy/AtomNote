@@ -5,7 +5,7 @@ import { AtomContextMenu } from "./AtomContextMenu";
 import { ElectronContextMenu } from "./ElectronContextMenu";
 import { AtomRefContextMenu } from "./AtomRefContextMenu";
 import { ElectronRefContextMenu } from "./ElectronRefContextMenu";
-
+import styles from './ContextMenu.module.css'
 export const GlobalContextMenu=()=>{
     const menu = useUIStore(state=>{
         return state.uiMode?.type==='contextMenu'?state.uiMode.menu:null;
@@ -49,6 +49,7 @@ export const GlobalContextMenu=()=>{
                 left: menu.x,
                 zIndex: 9999
             }}
+            className={styles.content}
         >
             {(menu.target.type === "atom")&& <AtomContextMenu atomId={menu.target.atomId} />}
             {(menu.target.type === "electron")&& <ElectronContextMenu

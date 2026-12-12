@@ -1,0 +1,14 @@
+.content{
+    background: var(--bg-sunken);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 15px;
+    h2{
+        display: flex;
+        align-items: center;
+    }
+    button:hover{
+        color: var(--text-secondary)
+    }
+}

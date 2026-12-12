@@ -1,11 +1,9 @@
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import type { AtomMeta } from "@shared/schemas/atom.schema";
-import type { DomainId } from "@shared/schemas/ids.schema";
-import { validateFileName } from "@shared/utils/fileName";
-import { useRef, useState } from "react";
-import styles from '@renderer/features/worldline/components/Worldline.module.css';
+import { randomColor } from "@renderer/features/worldline/utils/randomColor";
 import type { AtomCreatePayload } from "@shared/domain/atom.types";
-import { randomColor } from "../../utils/randomColor";
+import { validateFileName } from "@shared/utils/fileName";
+import { useRef, useState, type FormEvent } from "react";
+import styles from "./CreateAtomModal.module.css";
 export const CreateAtomModal = () => {
     const domains = useWorldlineStore(state=> state.worldlineData?.worldline.domains);
     const {createAtom} = useWorldlineActions();
@@ -26,7 +24,7 @@ export const CreateAtomModal = () => {
             domain.name.toLowerCase() ===
             atomDomain.trim().toLowerCase()
     );
-    const handleCreate=(async(e)=>{
+    const handleCreate = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if(!atomName.trim()){
             atomNameRef.current?.focus();
@@ -55,7 +53,7 @@ export const CreateAtomModal = () => {
             setDomainColor(randomColor)
         }
         
-    });
+    };
     
     return (
         <form className={styles.createAtomForm} onSubmit={handleCreate}>
