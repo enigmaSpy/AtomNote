@@ -37,3 +37,5 @@ export function validateFileName(filename: string):ValidStatus{
     }
     return {valid: true}
 }
+
+export const removeFileExt=(filename)=>filename.replace(/\.[^/.]+$/, "");

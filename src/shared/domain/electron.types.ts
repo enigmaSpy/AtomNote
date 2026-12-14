@@ -22,3 +22,5 @@ export interface DeleteElectronResult {
     references: AtomReferencesDisk | undefined;
     atomTags: string[];
 }
+
+export type ElectronToAtom = Record<ElectronId,AtomId>

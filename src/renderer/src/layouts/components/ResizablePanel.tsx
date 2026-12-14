@@ -20,7 +20,7 @@ interface DragState{
 export const ResizablePanel = ({
     side, width, minWidth, maxWidth, collapsedWidth=0, collapsed, children
 }:ResizablePanelProps) => {
-    const {setPanels} = useUIActions();
+    const {setPanel} = useUIActions();
     const dragRef = useRef<DragState|null>(null);
     const [isResizing, setIsResizing] = useState(false);
 
@@ -44,7 +44,7 @@ export const ResizablePanel = ({
             :drag.startWidth-delta;
             
             const clampedWidth = Math.min(maxWidth, Math.max(minWidth, nextWidth));
-            setPanels(side,{width: clampedWidth});
+            setPanel(side,{width: clampedWidth});
     };
     const stopResizing =()=>{
         dragRef.current = null;

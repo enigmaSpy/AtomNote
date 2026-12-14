@@ -11,10 +11,7 @@ export interface Domain {
 export type DomainsDict = Record<DomainId, Domain>;
 
 export interface Worldline extends WorldlineMeta {
-    //id: WorldlineId
-    //name: string
     rootPath: string;
-    //domains: DomainsDict
     atoms: AtomDict;
     references: AtomReferencesDisk;
     links: ElectronLinksDisk;

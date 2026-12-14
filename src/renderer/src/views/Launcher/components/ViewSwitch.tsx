@@ -3,7 +3,8 @@ import styles from './AppComponents.module.css';
 
 export const ViewSwitch = () => {
     const view = useUIStore(state => state.activeView);
-    const { setActiveView } = useUIActions();
+    const prev = useUIStore(state=>state.prevState);
+    const { setActiveView,setLayout,setPanels } = useUIActions();
 
     return (
         <div className={styles.switch}>
@@ -16,7 +17,10 @@ export const ViewSwitch = () => {
             <button
                 type="button"
                 aria-pressed={view === 'garden'}
-                onClick={() => setActiveView('garden')}
+                onClick={() => {
+                    setActiveView('garden');
+                    prev&&setPanels(prev)
+                }}
             >
                 Garden
             </button>
@@ -24,7 +28,10 @@ export const ViewSwitch = () => {
             <button
                 type="button"
                 aria-pressed={view === 'stream'}
-                onClick={() => setActiveView('stream')}
+                onClick={() => {
+                    setActiveView('stream');
+                    setLayout('mainStream');
+                }}
                 
             >
                 Stream

@@ -8,9 +8,10 @@ import type { AtomDict } from "@shared/domain/atom.types"
 import type { ParsedWorldline } from "@shared/domain/worldline.types"
 import { atomParse } from "../atom/atom-parser"
 import { AtomReferencesSchema, ElectronLinksSchema } from "@shared/schemas/edges.schema"
-import type { AtomId, ElectronId, WorldlineId } from "@shared/schemas/ids.schema"
+import type { WorldlineId } from "@shared/schemas/ids.schema"
 import { randomUUID } from "node:crypto"
 import type { Status } from "@shared/domain/status.types"
+import type { ElectronToAtom } from "@shared/domain/electron.types"
 
 /**
  * Parsuje pojedyńczy worldline, czyta metadane worldline
@@ -20,7 +21,7 @@ import type { Status } from "@shared/domain/status.types"
  */
 export async function parseWorldline(rootPath: string): Promise<Status<ParsedWorldline>> {
     const collector = createWarningCollector()
-    const electronToAtom:Record<ElectronId,AtomId>={};
+    const electronToAtom:ElectronToAtom={};
     let atoms: AtomDict={};
 
     let entries: Dirent[]

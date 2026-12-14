@@ -156,6 +156,16 @@ button:disabled {
   --btn-hover-color: var(--accent-default);
   --btn-active-bg: var(--accent-tonal-hover);
 }
+.btn-back {
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+
+  &:hover {
+    background: var(--bg-sunken);
+    color: var(--text-primary);
+  }
+}
 .btn-tonal {
   --btn-bg: var(--accent-tonal-bg);
   --btn-color: var(--accent-default);

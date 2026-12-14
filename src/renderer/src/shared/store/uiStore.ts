@@ -14,10 +14,10 @@ export type ModalType =
     |{modal:'referenceElectron'
         sourceAtomId: AtomId
     };
-export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview';
+export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview'|'atomGraph';
 
 interface PanelState {width: number; isCollapsed: boolean}
-export interface PanelsState{
+export interface LayoutState{
     left: PanelState;
     right: PanelState;
 }
@@ -43,7 +43,14 @@ export type ContextMenuTarget =
         }
     };
 
-
+export type LayoutMode = 'studyPreview'|'mainGarden'|'atomGraph'|'mainStream'|'focusMode';
+const PANEL_LAYOUTS: Record<LayoutMode, [boolean,boolean]>={
+    mainGarden: [false, false],
+    mainStream: [false, true],
+    atomGraph: [true, false],
+    studyPreview: [true,false],
+    focusMode: [true, true]
+}
 export interface ContextMenuState {
     x: number;
     y: number;
@@ -73,21 +80,26 @@ interface UIStoreActions{
     setSidePanel: (type: SidePanelView)=>void;
     setActiveUiMode:(ui:ActiveOperation)=>void;
     setActiveView: (view:UIView)=>void;
-    setPanels: (side:'left'|'right', panel: Partial<PanelState>)=>void;
+
+    setPanels:(panel: LayoutState)=>void;
+    setPanel: (side:'left'|'right', panel: Partial<PanelState>)=>void;
+    setLayout: (layout:LayoutMode)=>void;
     closeUiMode:()=>void;
 }
 interface UIState{
-    uiMode: ActiveOperation|null;
+    uiMode: ActiveOperation;
     sidePanel: SidePanelView;
     activeView: UIView;
     actions: UIStoreActions;
-    panels: PanelsState;
+    prevState: LayoutState|null;
+    panels: LayoutState;
 }
 
 export const useUIStore = create<UIState>((set)=>({
     sidePanel: 'meta',
     uiMode: null,
     activeView: 'garden',
+    prevState: null,
     panels:{
         left:{
             width: 180,
@@ -108,13 +120,25 @@ export const useUIStore = create<UIState>((set)=>({
         setActiveView: (view)=>set({
             activeView: view
         }),
-        setPanels:(side, panel)=>set(state=>({
+        setPanel:(side, panel)=>set(state=>({
             panels: {
                 ...state.panels,
                 [side]:{...state.panels[side], ...panel}
             }
         })),
-        closeUiMode:()=>set({uiMode:null})
+        setPanels:(panel)=>set({panels:{...panel}}),
+        closeUiMode:()=>set({uiMode:null}),
+        setLayout: (mode)=>set(state=>({
+            prevState: {...state.panels},
+            panels: {
+                left: {
+                    ...state.panels.left, isCollapsed: PANEL_LAYOUTS[mode][0]
+                }, 
+                right:{
+                    ...state.panels.right, isCollapsed: PANEL_LAYOUTS[mode][1]
+                }
+            }
+        }))
     }
 }));
 

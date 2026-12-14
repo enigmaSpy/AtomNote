@@ -6,8 +6,7 @@ import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineS
 import { useStudySessionActions } from '@renderer/features/study/store/studySessionStore';
 import type { FlashcardId, QuizQuestionId } from '@shared/schemas/ids.schema';
 import type { StudyType } from '@shared/domain/study.types';
-import { useUIActions, useUIStore } from '@renderer/shared/store/uiStore';
-import { useRef } from 'react';
+import { useUIActions } from '@renderer/shared/store/uiStore';
 
 /**
  * Widok ten jest panelem, który umożliwa odtworzenie, stworzenie, edycję i usunięcie pytań i fiszek.
@@ -22,12 +21,12 @@ export const  NoteMeta = () => {
     const quizzes = useStudyStore(state=>state.quizzes);
     const isQuizEmpty = Object.keys(quizzes).length === 0;
     const {ensureFlashcardSessions, ensureQuizSessions}=useStudySessionActions();
-    const {setPanels, setSidePanel, setActiveUiMode} = useUIActions();
+    const {setPanel, setSidePanel, setActiveUiMode, setLayout} = useUIActions();
     const fileName = useActiveElectronName();
     
     const handlePreview =(type: "flashcardsPreview" | "quizzesPreview")=>{
-        setPanels('left', {isCollapsed: true});
-        setPanels('right', {width: 700})
+        setLayout('studyPreview');
+        setPanel('right', {width: 700})
         setSidePanel(type);
     }
     const handleStartSession=(targetType: StudyType)=>{

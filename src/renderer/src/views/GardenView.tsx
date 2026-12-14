@@ -10,6 +10,8 @@ import { useUIStore } from "@renderer/shared/store/uiStore"
 import { QuizPreview } from "@renderer/features/study/components/QuizPreview"
 import { FlashcardsPreview } from "@renderer/features/study/components/FlashcardsPreview"
 import { WorkspaceLayout } from "@renderer/layouts/WorkspaceLayout"
+import { AtomGraphMeta } from "@renderer/features/graph/components/AtomGraphMeta"
+import { AtomGraph } from "@renderer/features/graph/components/AtomGraph"
 
 /**
  * Widok Ogrodu
@@ -17,13 +19,11 @@ import { WorkspaceLayout } from "@renderer/layouts/WorkspaceLayout"
  * @returns Zwraca wiodok Ogrodu (Notatki ustrukturyzwne)
  */
 export const GardenView = () => {
-  const panel = useUIStore(state=>state.panels)
   return (
     <StudySyncManager>
       <WorkspaceLayout
         sidebar={<WorldlineLeftBar/>}
         content={<GardenViewManager/>}
-        sidebarCollapsed={panel.left.isCollapsed}
         rightPanel={<RightPanelManager/>}
       />
     </StudySyncManager>
@@ -31,12 +31,13 @@ export const GardenView = () => {
 }
 const GardenViewManager = ()=>{
   const atomPointer = useWorldlineStore(state => state.atomPointer);
+  const sidePanel = useUIStore(state=>state.sidePanel);
   return(
     <>
       {atomPointer.electronId? (
             <NoteEditor/>
           ):(
-            <WorldlineGraph/>
+            sidePanel==='atomGraph'?<AtomGraph/>:<WorldlineGraph/>
           )}
     </>
   )
@@ -46,7 +47,7 @@ const RightPanelManager = () => {
   const sidePanel = useUIStore(state => state.sidePanel);
   const atomPointer = useWorldlineStore(state => state.atomPointer);
 
-  if (!atomPointer.electronId) {
+  if (!atomPointer.electronId&&sidePanel!=='atomGraph') {
     return null
   }
 
@@ -57,6 +58,8 @@ const RightPanelManager = () => {
       return <NoteMeta />
     case 'quizzesPreview':
       return <QuizPreview />
+    case 'atomGraph':
+      return <AtomGraphMeta/>
     default:
       return null
   }
