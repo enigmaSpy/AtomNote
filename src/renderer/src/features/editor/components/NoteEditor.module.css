@@ -5,7 +5,54 @@
   position: relative;
   word-break: break-all;
 }
-
+.tags{
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .5rem;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  border-radius:  0 var(--radius-lg) 0 var(--radius-lg);
+  background-color: var(--bg-sunken);
+}
+.tag{
+  padding: 1px 5px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: .3rem;
+  transition: color .2s ease-in;
+  cursor: default;
+  &:has(.tagDelete:hover){
+    color: var(--color-error);
+    border: 1px solid var(--border-strong);
+  }
+  .tagDelete{
+    font-size: var(--font-size-xl);
+  }
+  .tagDelete:hover{
+    cursor: pointer;
+    color: var(--color-error);
+  }
+}
+.emptyTags{
+  color: var(--text-secondary)
+}
+.tagName{
+  display: block;
+  max-width: 20ch;
+  white-space: nowrap;     
+  overflow: hidden; 
+  text-overflow: ellipsis;
+}
+.tagForm{
+  display: flex;
+  gap: .1rem;
+}
+.studyPanel{
+  display: flex;
+  gap: .5rem;
+}
 .previewMode{
   line-height: 1.6;
   color: #4477c8;
@@ -170,12 +217,7 @@
     pointer-events: none; 
   }
 }
-.editMode{
-}
-.noteMeta{
-  width: 40ch;
-  background: var(--bg-surface-1);
-}
+
 
 .switchMode{
     padding: 5px;

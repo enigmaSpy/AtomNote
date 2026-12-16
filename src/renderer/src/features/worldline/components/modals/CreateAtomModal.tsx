@@ -19,7 +19,6 @@ export const CreateAtomModal = () => {
 
     const validationStatus = validateFileName(atomName);
     
-
     const existingDomain = Object.values(domains ?? {}).find(domain =>
             domain.name.toLowerCase() ===
             atomDomain.trim().toLowerCase()

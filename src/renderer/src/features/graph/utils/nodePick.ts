@@ -7,8 +7,14 @@ export const nodePick=((node:WorldlineGraphNode)=>{
     const {setAtomPointer} = useWorldlineStore.getState().actions;
     if(node.type==='atom'){
         setSidePanel('atomGraph');
-        setLayout('atomGraph')
+        setLayout('atomGraph');
+        setAtomPointer({
+            atomId: node.id,
+            electronId: null
+        });
     }else{
+        setSidePanel('meta');
+        setLayout('mainGarden')
         setAtomPointer({atomId: node.ownerAtomId, electronId:node.id});
     }
 });

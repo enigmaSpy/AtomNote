@@ -37,6 +37,7 @@ export const WorkspaceLayout = ({sidebar, content, rightPanel}:WorkspaceLayoutPr
                         sidePanel!=='meta'? 720: 560
                     }
                     collapsed={panels.right.isCollapsed}
+                    
                 >
                     {rightPanel}
                 </ResizablePanel>

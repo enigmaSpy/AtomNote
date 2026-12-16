@@ -166,6 +166,17 @@ button:disabled {
     color: var(--text-primary);
   }
 }
+.btn-submit{
+  color: var(--text-primary);
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-default);
+  
+  &:hover{
+    background-color: var(--accent-hover);
+  }
+}
 .btn-tonal {
   --btn-bg: var(--accent-tonal-bg);
   --btn-color: var(--accent-default);

@@ -1,9 +1,5 @@
-import type { AtomDict, AtomView } from "@shared/domain/atom.types";
-import type { ElectronToAtom, ElectronView } from "@shared/domain/electron.types";
-import type { DomainsDict, Worldline } from "@shared/domain/worldline.types";
-import type { AtomReferencesDisk } from "@shared/schemas/edges.schema";
+import type { Worldline } from "@shared/domain/worldline.types";
 import type { AtomId, DomainId, ElectronId } from "@shared/schemas/ids.schema";
-import { removeFileExt } from "@shared/utils/fileName";
 
 interface BaseGraphNode{
     name: string;
@@ -39,7 +35,7 @@ export type GraphSearchMode =
     | 'domain'
     | 'tags';
 export interface BuildGraphRes {atomNodes: AtomGraphNode[], electronNodes: ElectronGraphNode[], links: WorldlineGraphLink[]}
-type WorldlineGraphInput = Pick<Worldline, 'atoms'|'domains'|'references'|'links'>
+export type WorldlineGraphInput = Pick<Worldline, 'atoms'|'domains'|'references'|'links'>
 export const buildWorldlineGraph = ({atoms, references, links, domains}:WorldlineGraphInput):BuildGraphRes=>{
     const atomGraphNodes:AtomGraphNode[] = [];
     const electronGraphNodes:ElectronGraphNode[] = [];
@@ -100,9 +96,7 @@ export const buildWorldlineGraph = ({atoms, references, links, domains}:Worldlin
                     });
             }
         }   
-        
     }
 
-    //TODO: linki
     return { atomNodes: atomGraphNodes, electronNodes: electronGraphNodes, links: worldlineGraphLinks }
 }

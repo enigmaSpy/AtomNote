@@ -126,16 +126,14 @@ const cancleEditHandle=()=>{
   }
   
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <ReturnButton handleBack={handleBack}/>
-      </div>
+    <>
+      <ReturnButton handleBack={handleBack}/>
       <div>{errorResultCode}</div>
       <form className={styles.form}>
         <h2 className={styles.formTitle}>Dodaj nową fiszkę</h2>
         <div className={styles.inputsGroup}>
           <textarea 
-            className='textarea'
+            className={`${styles.textareas} textarea`}
             rows={2} 
             placeholder="Przód (pytanie / pojęcie)" 
             ref={textareaRefs.front}
@@ -144,7 +142,7 @@ const cancleEditHandle=()=>{
           />
             
           <textarea
-            className='textarea'
+            className={`${styles.textareas} textarea`}
             rows={2}
             placeholder="Tył (odpowiedź / pojęcie)" 
             ref={textareaRefs.back}
@@ -153,7 +151,8 @@ const cancleEditHandle=()=>{
           />
         </div>
         {!isEditMode?(
-          <button className={styles.submitButton}
+          <button 
+            className='btn-submit'
             onClick={(e)=>addHandler(e)}
           >
             Dodaj fiszkę
@@ -204,6 +203,6 @@ const cancleEditHandle=()=>{
           ))}
         </div>
       </div>
-    </div>
+    </>
   )
 }

@@ -49,7 +49,6 @@ export async function editStudyData(rootPath: string, atomName: string, electron
             ...QuizQuestion,
             question: studyContent.question ?? QuizQuestion.question,
             answers: studyContent.answers ?? QuizQuestion.answers,
-            correctAnswerIndex: studyContent.correctAnswerIndex ?? QuizQuestion.correctAnswerIndex
         }
     }
     const schema = isFlashcards? FlashcardsDiscSchema:QuizzesDiscSchema;

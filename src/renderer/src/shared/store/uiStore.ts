@@ -106,7 +106,7 @@ export const useUIStore = create<UIState>((set)=>({
             isCollapsed: false
         },
         right:{
-            width: 240,
+            width: 340,
             isCollapsed: false
         }
     },

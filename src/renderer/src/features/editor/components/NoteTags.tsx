@@ -1,6 +1,6 @@
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
 import { useState } from "react";
-
+import styles from './NoteEditor.module.css'
 export const NoteTags = () => {
     const activeAtomId = useWorldlineStore(state=>state.atomPointer.atomId);
     const activeElectronId = useWorldlineStore(state=>state.atomPointer.electronId);
@@ -12,7 +12,8 @@ export const NoteTags = () => {
 
     if(!activeAtomId || !activeElectronId|| !atoms) return null;
     const electronTags = atoms[activeAtomId]?.electrons[activeElectronId]?.tags ?? [];
-    const addTagHandle =async()=>{
+    const addTagHandle =async(e: React.SubmitEvent<HTMLFormElement>)=>{
+        e.preventDefault();
         const tags = newTag.split(',').map((t) => t.trim()).filter(Boolean);
         if (tags.length === 0) return;
 
@@ -40,30 +41,36 @@ export const NoteTags = () => {
         
     }
     return (
-        <div>
+        <>
             {tagErrorCode}
-            {electronTags.length > 0 ? (
-                electronTags.map((tagName)=>(
-                    <div key={tagName}>
-                        {!isSaving&&<span onClick={()=>deleteTagHandle(tagName)}>ˣ</span>}
-                        {tagName}
-                    </div>
-                ))
-            ):(
-                <div>Brak tagów do wyświetlenia</div>
-            )}
-            <>
+            <div>
+                <h4>Tagi</h4>
+                <div className={styles.tags}>
+                    {electronTags.length > 0 ? (
+                        electronTags.map((tagName)=>(
+                            <div key={tagName} className={styles.tag}>
+                                <span className={styles.tagName}>{tagName}</span>
+                                {!isSaving&&<span onClick={()=>deleteTagHandle(tagName)} className={styles.tagDelete}>ˣ</span>}
+                            </div>
+                        ))
+                    ):(
+                        <div className={styles.emptyTags}>Brak tagów do wyświetlenia</div>
+                    )}
+                </div>
+            </div>
+            <form className={styles.tagForm} onSubmit={addTagHandle}>
                 <input 
                     disabled={isSaving}
+                    className="input"
                     placeholder="tag" 
                     value={newTag}
                     onChange={(e)=>setNewTag(e.target.value)}/>
                 <button 
-                    onClick={addTagHandle}
+                    type="submit"
+                    className="btn btn"
                     disabled={isSaving}
-                    onKeyDown={(e) => e.key === 'Enter' && addTagHandle()}
-                >+dodaj tag</button>
-            </>
-        </div>
+                >+ Dodaj tag</button>
+            </form>
+        </>
     )
 }
