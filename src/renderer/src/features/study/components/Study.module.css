@@ -20,13 +20,18 @@
       transform 0.15s ease,
       opacity 0.15s ease;
 
-    &:hover {
+    &:hover:not(:disabled) {
       opacity: 0.9;
       transform: translateY(-1px);
     }
 
-    &:active {
+    &:active:not(:disabled) {
       transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
   }
 
@@ -40,6 +45,25 @@
     background: var(--color-success-tonal);
     margin: 0 1rem;
   }
+}
+form button{
+  margin: .5rem 0;
+}
+[data-form-open="true"]{
+    height: auto;
+}
+[data-form-open="false"]{
+  height: 0;
+}
+.buttonsActionQuiz{
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+}
+.buttonsAction{
+  overflow: hidden;
+  display: flex;
+  justify-content: end;
 }
 
 .flashcard {
@@ -89,6 +113,8 @@
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--text-primary);
+  user-select: none;
+  cursor: pointer;
 }
 
 .inputsGroup {
@@ -107,7 +133,10 @@
   font-weight: 500;
   transition: background-color 0.15s ease;
 }
-
+form .editButtonsWrapper{
+  display: flex;
+  justify-content: end;
+}
 .listSection {
   display: flex;
   flex-direction: column;
@@ -157,6 +186,7 @@
   justify-content: center;
   gap: 0.25rem;
   min-width: 0;
+  padding: 0.6rem 0;
 }
 
 .cardFront {
@@ -194,13 +224,13 @@
   button:first-child{
     background-color: var(--color-error-tonal);
     border-radius: var(--radius-full) var(--radius-md) var(--radius-md) var(--radius-md);
-    &:hover{
+    &:hover:not(:disabled){
       background-color: var(--color-error);
     }
   }
   button:last-child{
     background-color: var(--color-warning-tonal);
-    &:hover{
+    &:hover:not(:disabled){
       background-color: var(--color-warning);
     }
   }
@@ -215,4 +245,223 @@
   button:first-child{
     background-color: var(--color-error);
   }
+}
+
+.submitButton {
+  background-color: var(--accent-default);
+
+  &:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+  }
+}
+
+.quizAnswerRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.quizAnswerCheckbox {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: var(--accent-default);
+  cursor: pointer;
+}
+
+.quizAnswerInput {
+  flex: 1;
+  min-width: 0;
+}
+
+.removeAnswerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--color-error-tonal);
+  color: var(--color-error);
+  font-size: 1.1rem;
+  line-height: 1;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-error);
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.addAnswerBtn {
+  align-self: flex-start;
+}
+
+.quizPreviewAnswers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.25rem;
+}
+
+.quizPreviewAnswer {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  word-break: break-word;
+
+  &[data-correct="true"] {
+    color: var(--color-success);
+    font-weight: 500;
+  }
+}
+
+.emptyListInfo {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.studyCover .quizCard {
+  width: 100%;
+  max-width: 420px;
+  min-height: 480px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 1.5rem;
+  padding: 2rem;
+  box-sizing: border-box;
+
+  background-color: var(--card-bg, var(--bg-surface-1));
+  border-radius: 16px;
+  border: 1px solid var(--card-border, var(--border-strong));
+
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 10px 15px -3px rgba(0, 0, 0, 0.08);
+
+  user-select: none;
+}
+
+.quizQuestionText {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+  word-break: break-word;
+}
+
+.studyCover .quizAnswers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: transparent;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.quizAnswer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-2);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  word-break: break-word;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+  & input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex-shrink: 0;
+    accent-color: var(--accent-default);
+  }
+
+  &:hover:not([data-correct]) {
+    border-color: var(--border-strong);
+  }
+
+  &[data-selected="true"]:not([data-correct]) {
+    background-color: var(--accent-tonal-bg);
+    border-color: var(--accent-default);
+  }
+
+  &[data-correct="true"] {
+    background-color: var(--color-success-tonal);
+    border-color: var(--color-success);
+    color: var(--color-success);
+    font-weight: 500;
+    cursor: default;
+  }
+
+  &[data-selected="true"][data-correct="false"] {
+    background-color: var(--color-error-tonal);
+    border-color: var(--color-error);
+    color: var(--color-error);
+    cursor: default;
+  }
+
+  &[data-selected="false"][data-correct="false"] {
+    opacity: 0.65;
+    cursor: default;
+  }
+}
+
+.studyCover .quizCardFooter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  background: transparent;
+}
+
+.quizFeedback {
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  &[data-correct="true"] {
+    color: var(--color-success);
+  }
+
+  &[data-correct="false"] {
+    color: var(--color-error);
+  }
+}
+
+.studyCover button.quizCheckBtn {
+  color: var(--accent-default);
+  background: var(--accent-tonal-bg);
+  margin: 0;
+}
+
+.studyCover button.quizNextSuccessBtn {
+  color: var(--color-success);
+  background: var(--color-success-tonal);
+  margin: 0;
+}
+
+.studyCover button.quizNextErrorBtn {
+  color: var(--color-error);
+  background: var(--color-error-tonal);
+  margin: 0;
 }

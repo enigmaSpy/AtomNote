@@ -6,7 +6,8 @@ export const ElectronMetaSchema = z.object({
     tags: z.array(z.string().min(1)).default([]),
     mastery: z.number().min(0).max(1).default(0),
     createdAt: z.iso.datetime(),
-    updatedAt:  z.iso.datetime()
+    updatedAt:  z.iso.datetime(),
+    masteryEvaluatedAt: z.iso.datetime().nullable().default(null),
 });
 export type ElectronMeta = z.infer<typeof ElectronMetaSchema>;
 

@@ -166,11 +166,11 @@ npm run dev
       - [x] Delete
       - [x] Study Session
     - Quizzes:
-      - [ ] Create *(schema & backend service ready)*
-      - [ ] Read
-      - [ ] Update
-      - [ ] Delete
-      - [ ] Study Session
+      - [x] Create *(schema & backend service ready)*
+      - [x] Read
+      - [x] Update
+      - [x] Delete
+      - [x] Study Session
   - [ ] Electron Links
   - [x] Atom & Electron References 
   - [ ] Worldline Graph *(in progress)*

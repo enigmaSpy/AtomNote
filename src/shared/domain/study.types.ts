@@ -1,3 +1,4 @@
+import type { ElectronMeta } from "@shared/schemas/electron.schema";
 import type { Flashcard } from "@shared/schemas/flashcard.schema";
 import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
 import type { QuizQuestion } from "@shared/schemas/quiz.schema";
@@ -31,3 +32,8 @@ export type StudyItemEntry =
 export type StudyItemEntryEdit=
     | { kind: 'flashcards'; content:  Partial<Omit<Flashcard, 'id'>>}
     | { kind: 'quizzes';    content: Partial<Omit<QuizQuestion, 'id'>>}
+
+export interface CompleteStudySessionOutput {
+    study: StudyItemsPacket;
+    electronMeta: ElectronMeta;
+}

@@ -109,18 +109,36 @@ export type QuizErrorCode =
     | 'ERR_QUIZ_INVALID'
     //| 'ERR_QUIZ_CREATE_FAILED'
     //| 'ERR_QUIZ_UPDATE_FAILED'
-    //| 'ERR_QUIZ_DELETE_FAILED'
+    | 'ERR_QUIZ_DELETE_FAILED'
     //| 'ERR_QUIZ_READ_FAILED'
     | 'ERR_QUIZ_WRITE_FAILED'
-    //| 'ERR_QUIZ_QUESTION_NOT_FOUND'
-    //| 'ERR_QUIZ_QUESTION_INVALID'
-    //| 'ERR_QUIZ_ANSWER_INVALID';
+    | 'ERR_QUESTION_CONTENT_EMPTY'
+    | 'ERR_QUESTION_ANSWERS_INCOMPLETE'
+    | 'ERR_QUESTION_ANSWERS_DUPLICATE'
+    | 'ERR_QUESTION_NO_CORRECT_ANSWER';
 
 export type RegistryErrorCode = 
     | 'ERR_REGISTRY_INVALID' 
-    | 'ERR_WORLDLINE_ALREADY_REGISTERED'
     | 'ERR_REGISTRY_WRITE_FAILED'
     | 'ERR_REGISTRY_LOAD_FAILED'
+    |'ERR_WORLDLINE_ALREADY_REGISTERED'
+
+export type CodeSourceErrorCode = 
+    | 'ERR_CODESOURCE_INVALID' 
+    | 'ERR_CODESOURCE_WRITE_FAILED'
+    | 'ERR_CODESOURCE_ALREADY_EXISTS'
+    | 'ERR_CODESOURCE_NOT_FOUND'
+    | 'ERR_CODESOURCE_INVALID_PATH'
+
+export type ResolveCodeRefError =
+    | 'ERR_CODESOURCE_UNMAPPED'
+    | 'ERR_CODESOURCE_MISSING_DIR'
+    | 'ERR_CODEREF_FORBIDDEN_PATH'
+    | 'ERR_CODEREF_FILE_NOT_FOUND'
+    | 'ERR_CODEREF_FILE_TOO_LARGE'
+    | 'ERR_CODEREF_BINARY_FILE'
+    | 'ERR_CODEREF_OUT_OF_RANGE'
+    | 'ERR_CODESOURCE_INVALID';
 
 export type ErrorCode =
     | CommonErrorCode
@@ -132,4 +150,6 @@ export type ErrorCode =
     | LinkErrorCode
     | FlashcardErrorCode
     | RegistryErrorCode
-    | QuizErrorCode;
+    | QuizErrorCode
+    | CodeSourceErrorCode
+    | ResolveCodeRefError;

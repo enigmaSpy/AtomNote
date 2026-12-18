@@ -7,11 +7,11 @@ import { WorldlineGraph } from "@renderer/features/graph/components/WorldlineGra
 
 import { useUIStore } from "@renderer/shared/store/uiStore"
 
-import { QuizPreview } from "@renderer/features/study/components/QuizPreview"
 import { FlashcardsPreview } from "@renderer/features/study/components/FlashcardsPreview"
 import { WorkspaceLayout } from "@renderer/layouts/WorkspaceLayout"
 import { AtomGraphMeta } from "@renderer/features/graph/components/AtomGraphMeta"
 import { AtomGraph } from "@renderer/features/graph/components/AtomGraph"
+import { QuizPreview } from "@renderer/features/study/components/QuizPreview"
 
 /**
  * Widok Ogrodu

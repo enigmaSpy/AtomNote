@@ -9,7 +9,12 @@ export const QuizAnswerSchema = z.object({
 export const QuizQuestionSchema = z.object({
   id: QuizQuestionIdSchema,
   question: z.string(),
-  answers: z.array(QuizAnswerSchema).min(2),
+  answers: z.array(QuizAnswerSchema)
+    .min(2)
+    .refine(
+        answers => answers.some(answer => answer.isCorrect),
+        "Question must have cointains correct answer"
+    ),
   mastery: z.number().min(0).max(1).default(0),
 });
 

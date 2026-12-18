@@ -1,9 +1,10 @@
 import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "@shared/domain/study.types";
 import type { Status } from "@shared/domain/status.types";
-import type { FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
+import type { ElectronId, FlashcardId, QuizQuestionId } from "@shared/schemas/ids.schema";
 import { create } from "zustand";
 import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
 import { immer } from "zustand/middleware/immer";
+import type { StudySessionResult } from "@shared/schemas/studySession.schema";
 
 interface StudyStoreActions{
     loadStudyData: ()=> Promise<void>;
@@ -11,6 +12,7 @@ interface StudyStoreActions{
     addStudyData: (payload: StudyItemEntry)=>Promise<Status>;
     deleteStudyData: (targetId:FlashcardId|QuizQuestionId, target:StudyType)=>Promise<Status>;
     editStudyData:(target: StudyItemEntryEdit,targetId:FlashcardId|QuizQuestionId,)=>Promise<Status>;
+    completeSession: (electronId: ElectronId,payload: StudySessionResult) => Promise<Status>;
 }
 
 interface StudyStore extends StudyItemsPacket{
@@ -154,10 +156,9 @@ export const useStudyStore = create<StudyStore>()(immer((set, get)=>({
             }
             const backupItem = get()[payload.kind][targetId];
             set((state)=>{
-                state[payload.kind][targetId] ={
-                    id: targetId,
-                    ...payload.content
-                }
+                const item = state[payload.kind][targetId];
+                if(!item) return;
+                Object.assign(item, payload.content);
             })
             const editResult = await window.api.study.edit(rootPath, atomName, activeElectronId, targetId, payload);
             if(editResult.status ==='error'){
@@ -166,6 +167,52 @@ export const useStudyStore = create<StudyStore>()(immer((set, get)=>({
             }
             return {status: 'ok'}
         },
+        completeSession:async(electronId, payload)=>{
+            const {worldlineData, atomPointer} = useWorldlineStore.getState();
+            const worldline = worldlineData?.worldline;
+            if(!worldline)return{
+                status: 'error',
+                code: 'ERR_PATH_NOT_FOUND'
+            }
+            const rootPath = worldline.rootPath;
+            const atomId = atomPointer.atomId;
+            if(!atomId || atomPointer.electronId !== electronId)return{
+                status: 'error',
+                code: 'ERR_INVALID_INPUT'
+            }
+            const atom = worldline.atoms[atomId];
+            if(!atom)return{
+                status: 'error',
+                code: 'ERR_ATOM_NOT_FOUND'
+            }
+            try {
+                const result = await window.api.study.completeStudySession(rootPath, atom.name, electronId, payload);
+                if(result.status==='error')return result;
+
+                const {study, electronMeta} = result.data;
+                const currentState = useWorldlineStore.getState();
+                currentState.actions.updateElectronMastery(rootPath, atomId, electronId, electronMeta);
+
+                if (
+                    currentState.worldlineData?.worldline.rootPath === rootPath &&
+                    currentState.atomPointer.atomId === atomId &&
+                    currentState.atomPointer.electronId === electronId
+                ) {
+                    set({
+                        flashcards: study.flashcards,
+                        quizzes: study.quizzes,
+                        lastStudiedAt: study.lastStudiedAt
+                    });
+                }
+                return {status: 'ok'}
+            } catch (error) {
+                return {
+                    status: 'error',
+                    code: 'ERR_UNKNOWN',
+                    details: String(error)
+                };
+            }
+        }
     }
 })));
 export const useStudyActions = ()=> useStudyStore((state)=>state.actions);

@@ -48,6 +48,11 @@
 .tagForm{
   display: flex;
   gap: .1rem;
+  align-items: center;
+
+  button{
+    padding: 12px;
+  }
 }
 .studyPanel{
   display: flex;

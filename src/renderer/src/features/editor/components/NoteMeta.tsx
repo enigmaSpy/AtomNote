@@ -37,7 +37,7 @@ export const  NoteMeta = () => {
         setActiveUiMode({
             type: 'modal',
             uiType: {
-                modal:'flashcardsSession'
+                modal:targetType==='flashcards'?'flashcardsSession':'quizzesSession'
             }
         })
         if(targetType === 'flashcards'){
@@ -71,12 +71,12 @@ export const  NoteMeta = () => {
                 
             </div>
             <div className={styles.studyPanel}>
-                <button className='btn'>
+                <button onClick={()=>handlePreview('quizzesPreview')} className='btn'>
                     {!isQuizEmpty? "Edytuj Quiz":"Stwórz Quiz"}
                 </button>
                 
                 <button 
-                    onClick={()=>handlePreview('quizzesPreview')} className='btn'
+                    onClick={()=>handleStartSession('quizzes')} className='btn'
                     disabled={isQuizEmpty}
                 >
                     Rozpocznij Sesję

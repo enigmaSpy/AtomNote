@@ -6,7 +6,9 @@ import type { Status } from '@shared/domain/status.types';
 import type { Domain, DomainsDict, ParsedWorldline } from '@shared/domain/worldline.types';
 import type { RegistryEntryView } from '@shared/domain/worldlineRegistry.types';
 import type { AtomMeta } from '@shared/schemas/atom.schema';
+import type { ElectronMeta } from '@shared/schemas/electron.schema';
 import type { AtomId, ElectronId, WorldlineId } from '@shared/schemas/ids.schema';
+import { calculateAtomMastery } from '@shared/utils/mastery';
 import { enableMapSet } from 'immer';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
@@ -43,6 +45,7 @@ interface WorldlineStoreActions{
     createElectron: (atomId: AtomId, electronName: string)=>Promise<Status>;
     renameElectron: (atomId: AtomId, electronId: ElectronId, newElectronName:string)=>Promise<Status>;
     deleteElectron: (atomId: AtomId, electronId: ElectronId)=>Promise<Status>;
+    updateElectronMastery: (rootPath: string, atomId: AtomId, electronId: ElectronId, meta: ElectronMeta) => void;
 
     addTags: (atomId: AtomId, electronId: ElectronId, newTags: string[])=>Promise<Status>
     deleteTags: (atomId: AtomId, electronId: ElectronId, newTags: string[])=>Promise<Status>
@@ -346,6 +349,21 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             }
             return {status: 'ok'}
         },
+        updateElectronMastery:(rootPath,atomId, electronId, meta)=>set(state=>{
+            const worldline = state.worldlineData?.worldline;
+            if(!worldline||worldline.rootPath!==rootPath) return;
+            const atom = worldline.atoms[atomId];
+            if(!atom) return;
+            const electron = atom.electrons[electronId];
+            if(!electron) return;
+            electron.mastery = meta.mastery;
+            electron.masteryEvaluatedAt = meta.masteryEvaluatedAt;
+            electron.updatedAt = meta.updatedAt;
+
+            atom.mastery = calculateAtomMastery(
+                Object.values(atom.electrons)
+            )
+        }),
         addTags: async (atomId, electronId, newTags): Promise<Status>=>{
             const currentWorldline = get().worldlineData?.worldline;
             if(!currentWorldline) return{

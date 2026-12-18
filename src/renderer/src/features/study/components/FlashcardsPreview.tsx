@@ -19,6 +19,7 @@ export const FlashcardsPreview = () => {
   const [searchInput, setSearchInput] = useState('');
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingId, setEditingId] = useState<FlashcardId|null>();
+  const [isFormOpen, setIsFormOpen] = useState(true);
 
   const [errorResultCode, setErrorResultCode] = useState<string|null>(null);
 
@@ -124,53 +125,60 @@ const cancleEditHandle=()=>{
     setLayout('mainGarden')
     setPanel('right', {width: 350});
   }
-  
+  const handleHide=()=>{
+        if(isEditMode) return
+        setIsFormOpen(prev=>!prev);
+    }
   return (
     <>
       <ReturnButton handleBack={handleBack}/>
       <div>{errorResultCode}</div>
       <form className={styles.form}>
-        <h2 className={styles.formTitle}>Dodaj nową fiszkę</h2>
-        <div className={styles.inputsGroup}>
-          <textarea 
-            className={`${styles.textareas} textarea`}
-            rows={2} 
-            placeholder="Przód (pytanie / pojęcie)" 
-            ref={textareaRefs.front}
-            value={newFlashcard.front}
-            onChange={(e) => setNewFlashcard(prev => ({ ...prev, front: e.target.value }))}
-          />
-            
-          <textarea
-            className={`${styles.textareas} textarea`}
-            rows={2}
-            placeholder="Tył (odpowiedź / pojęcie)" 
-            ref={textareaRefs.back}
-            value={newFlashcard.back}
-            onChange={(e) => setNewFlashcard(prev => ({ ...prev, back: e.target.value }))}
-          />
-        </div>
-        {!isEditMode?(
-          <button 
-            className='btn-submit'
-            onClick={(e)=>addHandler(e)}
-          >
-            Dodaj fiszkę
-          </button>
-        ):(
-          <div className={styles.editButtonsWrapper}>
-            <button className={styles.Button}
-              onClick={()=>cancleEditHandle()}
-            >
-              Anuluj
-            </button>
-            <button className={styles.submitButton}
-              onClick={(e)=>editHandler(e)}
-            >
-              Aktualizuj fiszkę
-            </button>
+        <h2 className={styles.formTitle} onClick={handleHide}>Dodaj nową fiszkę</h2>
+        <div className={styles.formActions} data-form-open={isFormOpen}>
+          <div className={styles.inputsGroup}>
+            <textarea 
+              className={`${styles.textareas} textarea`}
+              rows={2} 
+              placeholder="Przód (pytanie / pojęcie)" 
+              ref={textareaRefs.front}
+              value={newFlashcard.front}
+              onChange={(e) => setNewFlashcard(prev => ({ ...prev, front: e.target.value }))}
+            />
+              
+            <textarea
+              className={`${styles.textareas} textarea`}
+              rows={2}
+              placeholder="Tył (odpowiedź / pojęcie)" 
+              ref={textareaRefs.back}
+              value={newFlashcard.back}
+              onChange={(e) => setNewFlashcard(prev => ({ ...prev, back: e.target.value }))}
+            />
           </div>
-        )}
+          <div className={styles.buttonsAction}>
+            {!isEditMode?(
+            <button 
+              className='btn-submit'
+              onClick={(e)=>addHandler(e)}
+            >
+              Dodaj fiszkę
+            </button>
+            ):(
+              <div className={styles.editButtonsWrapper}>
+                <button className={styles.Button}
+                  onClick={()=>cancleEditHandle()}
+                >
+                  Anuluj
+                </button>
+                <button className={styles.submitButton}
+                  onClick={(e)=>editHandler(e)}
+                >
+                  Aktualizuj fiszkę
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
       </form>
 
 
@@ -193,7 +201,7 @@ const cancleEditHandle=()=>{
               </div>
               
               <div className={styles.manageWrapper}>
-                <span className={styles.masteryBadge}>mastery: {flashcard.mastery}</span>
+                <span className={styles.masteryBadge}>mastery: {Number(flashcard.mastery).toFixed(2)}</span>
                 <div className={styles.buttonsWrapper}>
                   <button className={styles.deleteButton} onClick={(e)=>{deleteHandler(flashcard.id, e)}}>🗑️</button>
                   <button className={styles.editButton} onClick={(e)=>setEditHandler(flashcard.id, e)}>✏️</button>

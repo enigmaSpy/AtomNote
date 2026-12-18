@@ -9,6 +9,7 @@ export interface ElectronView {
     mastery: number;
     createdAt: string;
     updatedAt: string;
+    masteryEvaluatedAt: string | null;
 }
 
 export type ElectronsViewDict = Record<ElectronId, ElectronView>;
