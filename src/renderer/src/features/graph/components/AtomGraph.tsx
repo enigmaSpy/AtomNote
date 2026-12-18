@@ -35,6 +35,7 @@ export const AtomGraph = () => {
       backgroundColor="transparent"
       nodeLabel="name"
       nodeColor="color"
+      linkDirectionalParticles={2}
       nodeRelSize={1}
       nodeVal={node=>getNodeRadius(node)**2}
       linkVisibility={link=>link.type!=='ownership'}

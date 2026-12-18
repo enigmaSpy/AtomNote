@@ -21,25 +21,22 @@ export const WorldlineGraph = () => {
     return(
         <ForceGraph2D<WorldlineGraphNode, WorldlineGraphLink>
             graphData={graphData}
-            backgroundColor="#111"
+            backgroundColor="transparent"
             nodeLabel="name"
             nodeColor='color'
             nodeRelSize={4}
-        
             nodeVal={node=>node.type==='atom'?5+node.electronCount:1}
             linkColor={link => {
                 switch (link.type) {
                     case 'ownership':
                         return '#475569';
-
                     case 'reference':
                         return '#60a5fa';
-
                     case 'link':
                         return '#a78bfa';
                 }
             }}
-            linkWidth="weight"
+            linkWidth={1}
             onNodeClick={nodePick}
         />
     )
