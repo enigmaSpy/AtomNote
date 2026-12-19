@@ -25,7 +25,8 @@ export async function createElectron(rootPath:string, atomName:string, electronN
         tags: [],
         mastery: 0,
         createdAt: now,
-        updatedAt: now 
+        updatedAt: now,
+        masteryEvaluatedAt: null
     }
     
     const readResult = await readJsonWithSchema(electronMetaPath, ElectronsDiscSchema);

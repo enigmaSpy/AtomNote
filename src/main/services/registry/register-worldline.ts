@@ -4,13 +4,8 @@ import type { Status } from "@shared/domain/status.types";
 import { writeJsonWithSchema } from "@main/utils/json";
 import { WorldlineRegistrySchema } from "@shared/schemas/worldlineRegistry.schema";
 import type { WorldlineId } from "@shared/schemas/ids.schema";
-import { getWorldlineRegistryPath } from "@main/utils/appPaths";
+import { getWorldlineRegistryPath, normalizeRootPath } from "@main/utils/appPaths";
 
-const isWin = process.platform === 'win32';
-const normalizeRootPath=(p:string):string=>{
-    const resolved = path.resolve(p);
-    return isWin ? resolved.toLowerCase(): resolved;
-}
 
 export async function registerWorldline(rootPath: string, id: WorldlineId, name: string):Promise<Status>{
     const normalizedRootPath = normalizeRootPath(rootPath);

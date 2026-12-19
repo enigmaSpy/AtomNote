@@ -4,6 +4,7 @@ import { ipcMain } from "electron";
 import { deleteElectronStudy } from "@main/services/study/electron-study-delete";
 import { addElectronStudyData } from "@main/services/study/electron-study-add";
 import { editStudyData } from "@main/services/study/electron-study-edit";
+import { completeStudySession } from "@main/services/study/electron-study-complete";
 
 export function registerStudyIpc():void{
     ipcMain.handle(IPC_CHANNELS.STUDY_READ,async(_event,rootPath, atomName, electronId)=>{
@@ -17,5 +18,8 @@ export function registerStudyIpc():void{
     });
     ipcMain.handle(IPC_CHANNELS.STUDY_EDIT, async(_event, rootPath, atomName, electronId, targetId, payload)=>{
         return editStudyData(rootPath, atomName, electronId, targetId, payload);
+    })
+    ipcMain.handle(IPC_CHANNELS.STUDY_COMPLETE_SESSION, async(_event,rootPath, atomName, electronId, rawPayload)=>{
+        return completeStudySession(rootPath, atomName, electronId, rawPayload)
     })
 }

@@ -6,7 +6,9 @@
   margin: 0;
   font-weight: normal;
 }
-
+.mainWrapper{
+  height: 100vh;
+}
 ul,ol{
   padding: 0;
 }

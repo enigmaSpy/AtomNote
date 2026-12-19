@@ -5,6 +5,7 @@ import type { ElectronsViewDict } from "@shared/domain/electron.types"
 import { AtomMetaSchema, type AtomMeta } from "@shared/schemas/atom.schema"
 import { ElectronsDiscSchema, type ElectronMeta, type ElectronsMetaDisc } from "@shared/schemas/electron.schema"
 import type { AtomId, ElectronId } from "@shared/schemas/ids.schema"
+import { calculateAtomMastery } from "@shared/utils/mastery"
 import type { WarningCollector } from "@shared/utils/warning"
 import { randomUUID } from "crypto"
 import type { Dirent } from "node:fs"
@@ -118,7 +119,8 @@ export async function atomParse(
                     tags: [],
                     mastery: 0,
                     createdAt: new Date().toISOString(),
-                    updatedAt: new Date().toISOString()
+                    updatedAt: new Date().toISOString(),
+                    masteryEvaluatedAt: null
                 };
                 electronsDict[electronId] = electronMeta;
                 isElectronsDirty = true;
@@ -130,7 +132,8 @@ export async function atomParse(
                 tags: [],
                 mastery: 0,
                 createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
+                updatedAt: new Date().toISOString(),
+                masteryEvaluatedAt: null
             };
 
             electronsDict[electronId] = electronMeta;
@@ -147,15 +150,13 @@ export async function atomParse(
     if (isElectronsDirty){
         await writeJsonWithSchema(electronsPath,ElectronsDiscSchema, electronsDict, collector);
     }
-    const electronMeta = Object.values(electronsDict);
-    const totalElectronMastery = electronMeta.reduce((acc, cur)=> acc + cur.mastery, 0);
-    const atomMastery = electronMeta.length > 0 ? totalElectronMastery / electronMeta.length : 0;
+    const atomMastery = calculateAtomMastery(Object.values(electronsViewDict));
 
     return {
         meta: atomMeta,
-        tags: [],
+        tags:[...new Set(Object.values(electronsViewDict).flatMap(electron => electron.tags))],
         name: basename(entry.name),
-        mastery: Number(atomMastery.toFixed(2)),
+        mastery: atomMastery,
         electrons: electronsViewDict,
     }
 }
