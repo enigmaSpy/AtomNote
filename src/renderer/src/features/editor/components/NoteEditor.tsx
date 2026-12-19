@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import ReactCodeMirror from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
 import { useDebounce } from "@renderer/shared/hooks/useDebounce";
-import Markdown from "react-markdown";
-import rehypeRaw from "rehype-raw";
-import remarkGfm from "remark-gfm";
 import styles from "./NoteEditor.module.css";
 import { useActiveAtomName } from "@renderer/features/worldline/hooks/useActiveAtomName";
 import { useActiveElectronName } from "@renderer/features/worldline/hooks/useActiveElectronName";
+import { MarkdownPreview } from "./MarkdownPreview";
 
 /**
  *  Widk notatki, pozwala edytować oraz wyświetlać notatkę
@@ -90,37 +88,28 @@ export const NoteEditor = () => {
     if (isLoading) {
         return <div className="p-4">Wczytywanie Elektronu...</div>;
     }
+    const handleContentChange=(value:string)=>{
+        setContent(value);
+        loadedElectronRef.current.content = value;
+    }
     return (
         <div className={styles.noteWrapper}>
             <button className={styles.switchMode}
                 onClick={()=>setIsPreviewMode((prev)=>!prev)}>{!isPreviewMode?"Podgląd":"Edycja"}
             </button>
             {isPreviewMode?(
-                <div className={styles.previewMode}>   
-                    <Markdown
-                        rehypePlugins={[rehypeRaw]}
-                        remarkPlugins={[remarkGfm]}
-                        disallowedElements={['input']}
-                        
-                        //components={}
-                    >{/*//TODO : remarkGfm odpala linki, do ogarnięcia + custom components*/} 
-                        {content.replace(/\n/g, '<br/>')}
-                    </Markdown>
-                </div>
+                <MarkdownPreview 
+                    content={content}
+                    onContentChange={handleContentChange}    
+                /> 
             ):(
                 <ReactCodeMirror
                     value={content}
                     className={styles.editMode}
                     height="95svh"
                     extensions={[markdown()]}
-                    onChange={
-                        (value)=>{
-                            setContent(value);
-                            loadedElectronRef.current.content = value;
-                        }
-                    }
-                        
-                    theme='light'
+                    onChange={handleContentChange}
+                    theme='dark'
                 />
             )}
         </div>

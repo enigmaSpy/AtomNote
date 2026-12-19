@@ -18,7 +18,7 @@ export function AppLayout() {
     <>
       <GlobalContextMenu/>
       <ModalManager/>
-      <div>
+      <div className="mainWrapper">
         <ViewSwitch/>
         {
           activeView === 'garden'?

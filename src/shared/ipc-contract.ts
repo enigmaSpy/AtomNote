@@ -1,20 +1,21 @@
 import type { AtomCreatePayload, CreateAtomOutput } from "./domain/atom.types";
+import type { ResolvedCodeRef } from "./domain/codeRef.types";
 import type { NodeRef } from "./domain/edges.types";
 import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
 import type { Status } from "./domain/status.types";
-import type { StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
+import type { CompleteStudySessionOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
 import type { CreateWorldlineRes, Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
 import type { RegistryEntryView } from "./domain/worldlineRegistry.types";
+import type { CodeRef, CodeSource, CodeSourcePatch, CodeSourceRegistry } from "./schemas/codeSources.schema";
 import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges.schema";
 import type { ElectronsMetaDisc } from "./schemas/electron.schema";
 import type { Flashcard } from "./schemas/flashcard.schema";
-import type { AtomId, ElectronId, FlashcardId, QuizQuestionId, WorldlineId } from "./schemas/ids.schema";
+import type { AtomId, CodeSourceId, ElectronId, FlashcardId, QuizQuestionId, WorldlineId } from "./schemas/ids.schema";
 import type { QuizQuestion } from "./schemas/quiz.schema";
 
 
 export interface IpcApi{
     worldline:{
-        //parse(rootPath: string):Promise<ParsedWorldline>
         assignDomain(rootPath: string, domainName: string, color: string):Promise<Status<DomainsDict>>
     },
     atom:{
@@ -34,7 +35,8 @@ export interface IpcApi{
         read(rootPath:string, atomName:string, electronId:ElectronId): Promise<Status<StudyItemsPacket>>;
         add(rootPath:string, atomName:string,electronId: ElectronId,payload: StudyItemEntry):Promise<Status<Flashcard|QuizQuestion>>;
         delete(rootPath: string, atomName: string, electronId:ElectronId, targetId: FlashcardId | QuizQuestionId, target: StudyType):Promise<Status>;
-        edit(rootPath:string, atomName:string, electronId: ElectronId, targetId:FlashcardId | QuizQuestionId, payload: StudyItemEntryEdit):Promise<Status>
+        edit(rootPath:string, atomName:string, electronId: ElectronId, targetId:FlashcardId | QuizQuestionId, payload: StudyItemEntryEdit):Promise<Status>;
+        completeStudySession(rootPath: string, atomName: string, electronId:ElectronId, rawPayload:unknown):Promise<Status<CompleteStudySessionOutput>>
     },
     references:{
         addReference(rootPath:string, source: NodeRef, target: NodeRef):Promise<Status<ReferenceObject>>;
@@ -47,6 +49,15 @@ export interface IpcApi{
     registry:{
         unregisterWorldline(id: WorldlineId):Promise<Status>
     }
+    codeSources:{
+        getCodeSourceRegistry():Promise<Status<CodeSourceRegistry>>,
+        registerCodeSource(id:CodeSourceId, label:string, rootPath:string):Promise<Status<CodeSource>>,
+        updateCodeSource(id:CodeSourceId, patch:CodeSourcePatch):Promise<Status<CodeSource>>,
+        unregisterCodeSource(id:CodeSourceId):Promise<Status>,
+    }
+    codeRef:{
+        resolveCodeRef(ref:CodeRef):Promise<Status<ResolvedCodeRef>>
+    }
     useCase:{
         listWorldlines():Promise<Status<RegistryEntryView[]>>;
         createAndRegisterWorldline(dirName: string, name: string):Promise<Status<CreateWorldlineRes>>;
@@ -56,7 +67,6 @@ export interface IpcApi{
 }
 
 export const IPC_CHANNELS = {
-    //WORLDLINE_PARSE: 'worldline:parse',
     WORDLINE_ASSIGNDOMAIN: 'worldline:assignDomain',
 
     ATOM_CREATE: 'atom:create',
@@ -74,6 +84,7 @@ export const IPC_CHANNELS = {
     STUDY_ADD: 'study:add',
     STUDY_DELETE: 'study:delete',
     STUDY_EDIT: 'study:edit',
+    STUDY_COMPLETE_SESSION: 'completeStudySession',
 
     REFERENCES_ADD: 'references:study',
     REFERENCES_REMOVE: 'references:remove',
@@ -86,5 +97,11 @@ export const IPC_CHANNELS = {
     UC_LIST_WORLDLINE: 'useCase:listWorldlines',
     UC_CREATE_AND_REGISTER: 'useCase:createAndRegisterWorldline',
     UC_IMPORT_WORLDLINE: 'useCase:importWorldlineUseCase',
-    UC_OPEN_WORLDLINE: 'useCase:openWorldline'
+    UC_OPEN_WORLDLINE: 'useCase:openWorldline',
+
+    CODESOURCE_GET_REGISTRY: 'codeSources:getCodeSourceRegistry',
+    CODESOURCE_REGISTER: 'codeSources:registerCodeSource',
+    CODESOURCE_UPDATE: 'codeSources:updateCodeSource',
+    CODESOURCE_UNREGISTER: 'codeSources:unregisterCodeSource',
+    CODEREF_RESOLVE: 'codeRef:resolveCodeRef',
 } as const

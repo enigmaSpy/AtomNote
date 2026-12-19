@@ -3,6 +3,7 @@
     position: relative;
     display: grid;
     width: fit-content;
+    height: 4svh;
     display: flex;
     padding: var(--switch-padding);
     background: var(--bg-sunken);

@@ -4,7 +4,6 @@ import type { IpcApi } from '../shared/ipc-contract'
 
 const api: IpcApi = {
   worldline: {
-    //parse: (rootPath) => ipcRenderer.invoke(IPC_CHANNELS.WORLDLINE_PARSE, rootPath),
     assignDomain: (rootPath, domainName,color) => ipcRenderer.invoke(IPC_CHANNELS.WORDLINE_ASSIGNDOMAIN, rootPath, domainName,color),
   },
   electron:{
@@ -24,7 +23,8 @@ const api: IpcApi = {
     read:(rootPath, atomName, electronId)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_READ, rootPath, atomName, electronId),
     add:(rootPath, atomName, electronId, payload)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_ADD, rootPath, atomName, electronId, payload),
     delete:(rootPath, atomName, electronId, targetId, target)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_DELETE, rootPath, atomName, electronId, targetId, target),
-    edit: (rootPath, atomName, electronId, targetId, payload)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_EDIT, rootPath, atomName, electronId, targetId, payload)
+    edit: (rootPath, atomName, electronId, targetId, payload)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_EDIT, rootPath, atomName, electronId, targetId, payload),
+    completeStudySession: (rootPath, atomName, electronId, rawPayload)=>ipcRenderer.invoke(IPC_CHANNELS.STUDY_COMPLETE_SESSION, rootPath, atomName, electronId, rawPayload)
   },
   references:{
     addReference: (rootPath, source, target)=>ipcRenderer.invoke(IPC_CHANNELS.REFERENCES_ADD, rootPath, source, target),
@@ -42,7 +42,16 @@ const api: IpcApi = {
     openWorldline: (id)=>ipcRenderer.invoke(IPC_CHANNELS.UC_OPEN_WORLDLINE, id),
     createAndRegisterWorldline: (dirName, name)=> ipcRenderer.invoke(IPC_CHANNELS.UC_CREATE_AND_REGISTER, dirName, name),
     importWorldlineUseCase: (rootPath)=> ipcRenderer.invoke(IPC_CHANNELS.UC_IMPORT_WORLDLINE, rootPath)
-  }
+  },
+  codeSources:{
+    getCodeSourceRegistry:()=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_GET_REGISTRY),
+    registerCodeSource:(id, label, rootPath)=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_REGISTER, id, label, rootPath),
+    updateCodeSource:(id, patch)=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_UPDATE, id, patch),
+    unregisterCodeSource:(id)=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_UNREGISTER, id),
+  },
+    codeRef:{
+        resolveCodeRef:(ref)=>ipcRenderer.invoke(IPC_CHANNELS.CODEREF_RESOLVE, ref)
+    }
 }
 
 try {

@@ -16,6 +16,7 @@ export const WorkspaceLayout = ({sidebar, content, rightPanel}:WorkspaceLayoutPr
     const sidePanel = useUIStore(state=>state.sidePanel);
   return (
     <main className={style.workspace}>
+        
         <ResizablePanel 
             side="left"
             width={panels.left.width}
