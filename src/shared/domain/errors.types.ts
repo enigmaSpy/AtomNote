@@ -11,7 +11,9 @@ export type CommonErrorCode =
     | 'ERR_RENAME_FAILED'
     | 'ERR_PERMISSION_DENIED'
     | 'ERR_FILE_BUSY'
-    | 'ERR_SCHEMA_INVALID';
+    | 'ERR_SCHEMA_INVALID'
+    | 'ERR_OUTDATED_CURSOR_POSITION'
+    | 'ERR_CANNOT_CONNECT_WITH_MAIN_PROCESS';
 
 
 export type WorldlineErrorCode =
