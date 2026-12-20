@@ -103,7 +103,7 @@ export const CodeSourceManager = ({onSelect, onRemove, busy, setBusy}:CodeSource
                     </div>
                 </div>
             </form>
-            {errorCode&&<p role="alert" className="errorInfo">{errorCode}</p>}
+            {errorCode&&<div role="alert" className="errorInfo">{errorCode}</div>}
             {Object.values(sources).map(source=>(
                 <div className={styles.project} key={source.id}>
                     <strong>{source.label}_{source.id}</strong>

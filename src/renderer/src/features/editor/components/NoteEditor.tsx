@@ -7,6 +7,7 @@ import styles from "./NoteEditor.module.css";
 import { useActiveAtomName } from "@renderer/features/worldline/hooks/useActiveAtomName";
 import { useActiveElectronName } from "@renderer/features/worldline/hooks/useActiveElectronName";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { CodeRefTools, type CodeRefEditorView } from "@renderer/features/code-reference/components/CodeRefTools";
 
 /**
  *  Widk notatki, pozwala edytować oraz wyświetlać notatkę
@@ -25,6 +26,7 @@ export const NoteEditor = () => {
     
     const debounceContent = useDebounce(content, 500);
 
+    const codeView = useRef<CodeRefEditorView>(null);
     const loadedElectronRef = useRef({
         rootPath: '',
         atomName: '',
@@ -94,9 +96,15 @@ export const NoteEditor = () => {
     }
     return (
         <div className={styles.noteWrapper}>
-            <button className={styles.switchMode}
-                onClick={()=>setIsPreviewMode((prev)=>!prev)}>{!isPreviewMode?"Podgląd":"Edycja"}
-            </button>
+            <div>
+                {!isPreviewMode&&!isLoading&&electronId&&(
+                    <CodeRefTools key={electronId} editor={codeView}/>
+                )}
+                <button className={styles.switchMode}
+                    onClick={()=>setIsPreviewMode((prev)=>!prev)}>{!isPreviewMode?"Podgląd":"Edycja"}
+                </button>
+            </div>
+            
             {isPreviewMode?(
                 <MarkdownPreview 
                     content={content}
@@ -109,6 +117,7 @@ export const NoteEditor = () => {
                     height="95svh"
                     extensions={[markdown()]}
                     onChange={handleContentChange}
+                    onCreateEditor={view=>{codeView.current=view}}
                     theme='dark'
                 />
             )}
