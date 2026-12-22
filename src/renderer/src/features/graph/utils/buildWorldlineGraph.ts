@@ -71,32 +71,52 @@ export const buildWorldlineGraph = ({atoms, references, links, domains}:Worldlin
                 source: atom.meta.id,
                 target: electron.id,
                 type: 'ownership',
-                weight: 1
+                weight: 1.8
             });
-        }
-        const atomRefs = references[atom.meta.id]?.atoms;
-            if(atomRefs){
-                for(const atomRef of atomRefs){
+
+            const electronLinks = links[electron.id];
+            if(electronLinks){
+                for(const target of electronLinks.atoms){
                     worldlineGraphLinks.push({
-                        source: atom.meta.id,
-                        target: atomRef,
-                        type: 'reference',
+                        source: electron.id,
+                        target,
+                        type: 'link',
+                        weight: 1
+                    });
+                }
+                for(const target of electronLinks.electrons){
+                    worldlineGraphLinks.push({
+                        source: electron.id,
+                        target,
+                        type: 'link',
                         weight: 1
                     });
                 }
             }
-        const electronRefs = references[atom.meta.id]?.electrons;
-            if(electronRefs){
-                for(const electronRef of electronRefs){
-                    worldlineGraphLinks.push({
-                        source: atom.meta.id,
-                        target: electronRef,
-                        type: 'reference',
-                        weight: 1
-                    });
-            }
-        }   
-    }
+        }
 
-    return { atomNodes: atomGraphNodes, electronNodes: electronGraphNodes, links: worldlineGraphLinks }
+        const atomRefs = references[atom.meta.id];
+        if(atomRefs){
+            for(const target of atomRefs.atoms){
+                worldlineGraphLinks.push({
+                    source: atom.meta.id,
+                    target,
+                    type: 'reference',
+                    weight: 1.5
+                });
+            }
+            for(const target of atomRefs.electrons){
+                worldlineGraphLinks.push({
+                    source: atom.meta.id,
+                    target,
+                    type: 'reference',
+                    weight: 1
+                });
+            }
+        }
+        
+    }
+    const validNodeIds = new Set<AtomId|ElectronId>([...atomGraphNodes.map(node=>node.id), ...electronGraphNodes.map(node=>node.id)]);
+    const validLinks = worldlineGraphLinks.filter(link=>validNodeIds.has(link.source)&&validNodeIds.has(link.target));
+    return { atomNodes: atomGraphNodes, electronNodes: electronGraphNodes, links: validLinks }
 }

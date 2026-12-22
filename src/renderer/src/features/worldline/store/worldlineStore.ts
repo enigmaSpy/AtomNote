@@ -1,7 +1,7 @@
 import { useUIStore } from '@renderer/shared/store/uiStore';
 import type { AtomView } from '@shared/domain/atom.types';
 import type { NodeRef } from '@shared/domain/edges.types';
-import type { DeleteElectronResult, ElectronView } from '@shared/domain/electron.types';
+import type { DeleteElectronResult, ElectronSavePayload, ElectronView } from '@shared/domain/electron.types';
 import type { Status } from '@shared/domain/status.types';
 import type { Domain, DomainsDict, ParsedWorldline } from '@shared/domain/worldline.types';
 import type { RegistryEntryView } from '@shared/domain/worldlineRegistry.types';
@@ -46,6 +46,7 @@ interface WorldlineStoreActions{
     renameElectron: (atomId: AtomId, electronId: ElectronId, newElectronName:string)=>Promise<Status>;
     deleteElectron: (atomId: AtomId, electronId: ElectronId)=>Promise<Status>;
     updateElectronMastery: (rootPath: string, atomId: AtomId, electronId: ElectronId, meta: ElectronMeta) => void;
+    saveElectron: (payload: ElectronSavePayload)=>Promise<Status>
 
     addTags: (atomId: AtomId, electronId: ElectronId, newTags: string[])=>Promise<Status>
     deleteTags: (atomId: AtomId, electronId: ElectronId, newTags: string[])=>Promise<Status>
@@ -364,7 +365,29 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
                 Object.values(atom.electrons)
             )
         }),
-        addTags: async (atomId, electronId, newTags): Promise<Status>=>{
+        saveElectron:async(payload)=>{
+            const {rootPath, atomName, filename, electronId, content}=payload;
+            const saveResult = await window.api.electron.save(rootPath, atomName, filename, content, electronId);
+            if(saveResult.status === 'error') return saveResult;
+            const result = saveResult.data
+            if(!result.changed)return{
+                status: 'ok'
+            }
+            set(state=>{
+                const worldline = state.worldlineData?.worldline;
+                if(!worldline)return;
+                if(worldline.rootPath!==rootPath)return;
+                if(result.links===null){
+                    delete worldline.links[electronId];
+                }else{
+                    worldline.links[electronId] = result.links;
+                }
+            });
+            return {
+                status: 'ok'
+            }
+        },
+        addTags: async (atomId, electronId, newTags)=>{
             const currentWorldline = get().worldlineData?.worldline;
             if(!currentWorldline) return{
                 status: 'error',

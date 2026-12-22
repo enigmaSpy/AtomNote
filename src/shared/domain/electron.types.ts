@@ -25,3 +25,11 @@ export interface DeleteElectronResult {
 }
 
 export type ElectronToAtom = Record<ElectronId,AtomId>
+
+export interface ElectronSavePayload {
+    rootPath: string;
+    atomName: string;
+    filename: string;
+    electronId: ElectronId;
+    content: string;
+}

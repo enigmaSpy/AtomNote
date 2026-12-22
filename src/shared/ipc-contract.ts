@@ -1,6 +1,6 @@
 import type { AtomCreatePayload, CreateAtomOutput } from "./domain/atom.types";
 import type { ResolvedCodeRef } from "./domain/codeRef.types";
-import type { NodeRef } from "./domain/edges.types";
+import type { LinksSyncResult, NodeRef } from "./domain/edges.types";
 import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
 import type { Status } from "./domain/status.types";
 import type { CompleteStudySessionOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
@@ -25,7 +25,7 @@ export interface IpcApi{
     },
     electron:{
         read(rootPath: string, atomName: string, filename:string):Promise<string>,
-        save(rootPath: string, atomName: string, filename:string, content: string): Promise<void>,
+        save(rootPath: string, atomName: string, filename:string, content: string,electronId:ElectronId): Promise<Status<LinksSyncResult>>,
         create(rootPath: string, atomName: string, electronName: string):Promise<Status<ElectronsMetaDisc>>,
         rename(rootPath: string,atomName: string,electronId: ElectronId,newElectronName: string):Promise<Status<string>>,
         delete(rootPath: string, atomName:string, electronId:ElectronId):Promise<Status<DeleteElectronResult>>,

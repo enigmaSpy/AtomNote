@@ -1,14 +1,26 @@
-import { useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
-import { useEffect, useRef, useState } from "react";
-import ReactCodeMirror from "@uiw/react-codemirror";
 import { markdown } from "@codemirror/lang-markdown";
-import { useDebounce } from "@renderer/shared/hooks/useDebounce";
-import styles from "./NoteEditor.module.css";
+import { CodeRefTools, type CodeRefEditorView } from "@renderer/features/code-reference/components/CodeRefTools";
 import { useActiveAtomName } from "@renderer/features/worldline/hooks/useActiveAtomName";
 import { useActiveElectronName } from "@renderer/features/worldline/hooks/useActiveElectronName";
-import { MarkdownPreview } from "./MarkdownPreview";
-import { CodeRefTools, type CodeRefEditorView } from "@renderer/features/code-reference/components/CodeRefTools";
-
+import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
+import type { ElectronSavePayload } from "@shared/domain/electron.types";
+import { type ErrorCode } from "@shared/domain/errors.types";
+import ReactCodeMirror, { Text } from "@uiw/react-codemirror";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { MarkdownPreview } from "./markdown/MarkdownPreview";
+import styles from "./NoteEditor.module.css";
+import type { ElectronId } from "@shared/schemas/ids.schema";
+import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore";
+interface LoadedElectron extends ElectronSavePayload{
+    isDirty: boolean;
+}
+interface EditorSelection{
+    from: number;
+    to: number;
+    selectedText: string;
+    electronId: ElectronId;
+    doc: Text;
+}
 /**
  *  Widk notatki, pozwala edytować oraz wyświetlać notatkę
  * 
@@ -18,81 +30,167 @@ export const NoteEditor = () => {
     const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [content, setContent] = useState<string>("");
-
-    const rootPath = useWorldlineStore(state=> state.worldlineData?.worldline.rootPath);
+    const [codeError, setCodeError] = useState<ErrorCode|null>(null);
+    const worldline = useWorldlineStore(state=> state.worldlineData?.worldline);
+    const rootPath = worldline?.rootPath;
+    const {saveElectron} = useWorldlineActions();
     const atomName = useActiveAtomName();
-    const electronName  = useActiveElectronName();
+    const filename  = useActiveElectronName();
+    const {setActiveUiMode} = useUIActions();
+    const pendingWormhole = useUIStore(state=>state.uiMode?.type === 'insertWormhole'?state.uiMode:null);
     const electronId = useWorldlineStore(state =>state.atomPointer.electronId);
     
-    const debounceContent = useDebounce(content, 500);
+    const saveTimerRef =useRef<ReturnType<typeof setTimeout>|null>(null);
+    const selectionRef = useRef<EditorSelection|null>(null);
 
     const codeView = useRef<CodeRefEditorView>(null);
-    const loadedElectronRef = useRef({
-        rootPath: '',
-        atomName: '',
-        fileName: '',
-        content: ''
-    });
+    const loadedElectronRef = useRef<LoadedElectron|null>(null);
 
-
-    useEffect(()=>{
-        const {rootPath: rootSegment, atomName: atomSegment,fileName: saveName, content: savePayload} = loadedElectronRef.current;
-        if (rootSegment&&atomSegment && saveName && savePayload !== undefined) {
-            window.api.electron.save(rootSegment, atomSegment, saveName, savePayload).catch(console.error);
+    const savePending = useCallback(async(electron: LoadedElectron)=>{
+        if (!electron.isDirty)return;
+        setCodeError(null);
+        const {isDirty, ...payload} = electron;
+        electron.isDirty = false;
+        
+        try{
+            const saveResult = await saveElectron(payload);
+            if(saveResult.status === 'error'){
+                electron.isDirty = true;
+                if(loadedElectronRef.current === electron){
+                    setCodeError(saveResult.code);
+                }else{
+                    console.error(saveResult);
+                }
+            }
+        }catch(error){
+            electron.isDirty =true;
+            console.error(error);
+            if(loadedElectronRef.current==electron){
+                setCodeError('ERR_UNKNOWN');
+            }
         }
-    },[debounceContent]);
-    useEffect(() => {
-        if (rootPath && atomName && electronName && loadedElectronRef.current.fileName) {
-            loadedElectronRef.current.rootPath = rootPath;
-            loadedElectronRef.current.atomName = atomName;
-            loadedElectronRef.current.fileName = `${electronName}.md`;
-        }
-    }, [rootPath, atomName, electronName]);
+    },[saveElectron]);
     
     useEffect(()=>{
-        if (!electronName)return;        
-        
+        if (!filename)return;        
+        setCodeError(null);
         let isCancelled = false;
         const loadNewElectron=async()=>{
             setIsLoading(true);
             try {
-                const targetName = electronName;
                 if (rootPath&&atomName) {
-                    
-                    const noteContent = await window.api.electron.read(rootPath, atomName, `${targetName}.md`);
-                    if (!isCancelled) {
+                    const noteContent = await window.api.electron.read(rootPath, atomName, filename);
+                    if (!isCancelled && electronId) {
                         setContent(noteContent);
                         loadedElectronRef.current ={
                             rootPath: rootPath,
                             atomName: atomName,
-                            fileName: `${targetName}.md`,
-                            content: noteContent
+                            filename,
+                            content: noteContent,
+                            electronId,
+                            isDirty: false
                         };
                     }
                 }
             } catch (error) {
                 console.error("Błąd załadowania elektronu: ", error);
+                setCodeError('ERR_ELECTRON_READ_FAILED');
             }finally{
                 if (!isCancelled) setIsLoading(false);
             }
         }
-
+        
         loadNewElectron();
-
         return ()=>{
             isCancelled = true;
-            const {rootPath: rootSegment, atomName: atomSegment,fileName: saveName, content: savePayload}= loadedElectronRef.current;
-            if(saveName && rootSegment && atomSegment){
-                window.api.electron.save(rootSegment, atomSegment, saveName, savePayload);
+            if(saveTimerRef.current!==null){
+                clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = null;
+            }
+            const electron = loadedElectronRef.current;
+            loadedElectronRef.current = null;
+            if(electron){
+                savePending(electron);
             }
         }
-    },[electronId]);
-    if (isLoading) {
-        return <div className="p-4">Wczytywanie Elektronu...</div>;
-    }
-    const handleContentChange=(value:string)=>{
+    },[rootPath, electronId, savePending]);
+    useEffect(()=>{
+        if(!pendingWormhole) return;
+        const selection = selectionRef.current;
+        if(!selection||!electronId)return;
+        if(pendingWormhole.sourceElectronId!== electronId)return;
+        if(selection.electronId !== electronId) return;
+        const view = codeView.current;
+        if(!view) return;
+        if(view.state.doc !== selection.doc){
+            selectionRef.current=null;
+            return;
+        }
+        const {target} = pendingWormhole;
+        const label = selection.selectedText.trim()?selection.selectedText:pendingWormhole.label;
+        const link = `[${label}](wormhole:${target.type}/${target.id})`
+        view.dispatch({
+            changes:{
+                from: selection.from,
+                to: selection.to,
+                insert: link
+            },selection:{
+                anchor: selection.from + link.length
+            }
+        });
+        view.focus();
+        selectionRef.current=null;
+    },[pendingWormhole, electronId]);
+    useEffect(()=>{
+        const electron = loadedElectronRef.current;
+        if(!electron||!atomName||!filename)return;
+        if(electron.rootPath!==rootPath)return;
+        if(electron.electronId!==electronId)return;
+        electron.atomName = atomName;
+        electron.filename = filename
+    },[rootPath, atomName, filename, electronId]);
+
+    const handleContentChange=(value: string)=>{
+        const electron = loadedElectronRef.current;
+        if(!electron||electron.content === value) return;
         setContent(value);
-        loadedElectronRef.current.content = value;
+        electron.content = value;
+        electron.isDirty = true;
+        if(saveTimerRef.current !== null){
+            clearTimeout(saveTimerRef.current);
+        }
+        saveTimerRef.current = setTimeout(()=>{
+            saveTimerRef.current = null;
+            void savePending(electron);
+        },500);
+    }
+
+    const handleContextMenu =(e:MouseEvent<HTMLDivElement>)=>{
+        const view = codeView.current;
+        if(!view||!electronId)return;
+        e.preventDefault();
+        const {from, to} = view.state.selection.main;
+
+        selectionRef.current ={from, to, selectedText: view.state.sliceDoc(from,to), electronId,doc:view.state.doc}
+        setActiveUiMode({
+            type: 'contextMenu',
+            menu:{
+                x: e.clientX,
+                y: e.clientY,
+                target:{
+                    type: 'editor',
+                    sourceElectronId: electronId
+                }
+            }
+        })
+    }
+
+    if (isLoading) {
+        return <div>Wczytywanie Elektronu...</div>;
+    }
+    if (!loadedElectronRef.current || loadedElectronRef.current.electronId !== electronId ||
+        loadedElectronRef.current.rootPath !== rootPath) {
+        return <div>{codeError ?? "Wczytywanie elektronu..."}</div>;
     }
     return (
         <div className={styles.noteWrapper}>
@@ -104,22 +202,25 @@ export const NoteEditor = () => {
                     onClick={()=>setIsPreviewMode((prev)=>!prev)}>{!isPreviewMode?"Podgląd":"Edycja"}
                 </button>
             </div>
-            
+            {codeError&&<div className="errorInfo">{codeError}</div>}
             {isPreviewMode?(
                 <MarkdownPreview 
                     content={content}
                     onContentChange={handleContentChange}    
                 /> 
             ):(
-                <ReactCodeMirror
-                    value={content}
-                    className={styles.editMode}
-                    height="95svh"
-                    extensions={[markdown()]}
-                    onChange={handleContentChange}
-                    onCreateEditor={view=>{codeView.current=view}}
-                    theme='dark'
-                />
+                //TODO: Dostosować zmiaę motywu to obecnej kolorysyki
+                <div onContextMenu={handleContextMenu}>
+                    <ReactCodeMirror 
+                        value={content}
+                        className={styles.editMode}
+                        height="96svh"
+                        extensions={[markdown()]}
+                        onChange={handleContentChange}
+                        onCreateEditor={view=>{codeView.current=view}}
+                        theme='dark'
+                    />
+                </div>
             )}
         </div>
     );

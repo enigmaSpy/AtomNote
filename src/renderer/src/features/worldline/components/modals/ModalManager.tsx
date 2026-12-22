@@ -5,6 +5,7 @@ import { QuizSession } from '@renderer/features/study/components/QuizSession'
 import { ReferenceAtomModal } from './ReferenceAtomModal'
 import { ReferenceElectronModal } from './ReferenceElectronModal'
 import { useUIActions, useUIStore } from '@renderer/shared/store/uiStore'
+import { WormholeModal } from './WormholeModal'
 
 export const ModalManager = () => {
     const uiModal = useUIStore(state=>{
@@ -20,6 +21,7 @@ export const ModalManager = () => {
             {uiModal.modal === 'quizzesSession' && <QuizSession />}
             {uiModal.modal === 'referenceAtom' && <ReferenceAtomModal atomId={uiModal.sourceAtomId}/>}
             {uiModal.modal === 'referenceElectron' && <ReferenceElectronModal atomId={uiModal.sourceAtomId}/>}
+            {uiModal.modal === 'wormhole' && <WormholeModal sourceElectronId={uiModal.sourceElectronId} targetType={uiModal.targetType}/>}
         </Modal>
     )
 }

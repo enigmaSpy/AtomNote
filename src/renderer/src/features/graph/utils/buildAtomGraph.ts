@@ -44,7 +44,7 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
         fx: 0,
         fy: 0
     });
-
+    const electronLinks = worldline.links;
     for(const electron of electrons){
         nodes.push({
             type: 'electron',
@@ -57,6 +57,7 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
             mastery: electron.mastery,
             tags: electron.tags,
         });
+        
     }
     const references = worldline.references[atomId];
     const atomRefs =references?.atoms??[];

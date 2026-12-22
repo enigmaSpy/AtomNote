@@ -1,3 +1,4 @@
+import type { NodeRef } from "@shared/domain/edges.types";
 import type { AtomId, ElectronId } from "@shared/schemas/ids.schema";
 import { create } from "zustand";
 
@@ -13,6 +14,10 @@ export type ModalType =
     } 
     |{modal:'referenceElectron'
         sourceAtomId: AtomId
+    }|{
+        modal: 'wormhole',
+        sourceElectronId: ElectronId,
+        targetType: 'atom'|'electron'
     };
 export type SidePanelView = 'meta' | 'flashcardsPreview' | 'quizzesPreview'|'atomGraph';
 
@@ -41,6 +46,9 @@ export type ContextMenuTarget =
             type: 'electron';
             id: ElectronId
         }
+    }|{
+        type: 'editor',
+        sourceElectronId: ElectronId
     };
 
 export type LayoutMode = 'studyPreview'|'mainGarden'|'atomGraph'|'mainStream'|'focusMode';
@@ -72,6 +80,11 @@ export type ActiveOperation =
     }|{
         type: 'createElectron';
         atomId: AtomId;
+    }|{
+        type: 'insertWormhole';
+        sourceElectronId: ElectronId;
+        target: NodeRef;
+        label: string;
     }|null;
 
 type UIView = 'garden'|'stream'

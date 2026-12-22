@@ -11,8 +11,8 @@ export function registerElectronIpc():void{
     ipcMain.handle(IPC_CHANNELS.ELECTRON_READ, async(_event, rootPath, atomName, filename)=>{
         return readElectron(rootPath, atomName, filename);
     });
-    ipcMain.handle(IPC_CHANNELS.ELECTRON_SAVE, async(_event, rootPath, atomName,filename,content)=>{
-        return saveElectron(rootPath, atomName, filename, content);
+    ipcMain.handle(IPC_CHANNELS.ELECTRON_SAVE, async(_event, rootPath, atomName,filename,content, electronId)=>{
+        return saveElectron(rootPath, atomName, filename, content,electronId);
     });
     ipcMain.handle(IPC_CHANNELS.ELECTRON_CREATE, async(_event, rootPath, atomName, electronName)=>{
         return createElectron(rootPath, atomName, electronName);

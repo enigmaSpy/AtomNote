@@ -10,11 +10,19 @@ export function readFileApp(...segments:string[]):Promise<string>{
     return readFile(filePath, {encoding:'utf-8'});
 }
 
-export async function writeContentFile(context: string,...segments:string[]):Promise<void>{
-    
-    const filePath = join(...segments);
-    await mkdir(dirname(filePath), {recursive:true})
-    await writeFile(filePath, context, {encoding: 'utf-8'});
+export async function writeContentFile(context: string,...segments:string[]):Promise<Status>{
+    try {
+        const filePath = join(...segments);
+        await mkdir(dirname(filePath), {recursive:true})
+        await writeFile(filePath, context, {encoding: 'utf-8'});
+        return {status: 'ok'}
+    } catch (error) {
+        console.error(error);
+        return{
+            status: 'error',
+            code: 'ERR_WRITE_FAILED'
+        }
+    }
 }
 
 export async function renameFile(rootPath: string,oldName: string,newName: string):Promise<Status>{

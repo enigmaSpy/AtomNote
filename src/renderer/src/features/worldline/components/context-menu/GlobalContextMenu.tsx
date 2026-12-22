@@ -6,6 +6,7 @@ import { ElectronContextMenu } from "./ElectronContextMenu";
 import { AtomRefContextMenu } from "./AtomRefContextMenu";
 import { ElectronRefContextMenu } from "./ElectronRefContextMenu";
 import styles from './ContextMenu.module.css'
+import { EditorContextMenu } from "./EditorContextMenu";
 export const GlobalContextMenu=()=>{
     const menu = useUIStore(state=>{
         return state.uiMode?.type==='contextMenu'?state.uiMode.menu:null;
@@ -62,6 +63,9 @@ export const GlobalContextMenu=()=>{
             {(menu.target.type === "reference"&&menu.target.refer.type==="electron")&&<ElectronRefContextMenu 
                 sourceId={menu.target.sourceAtomId} refer={menu.target.refer}
             />}
+            {(menu.target.type === 'editor'&&(
+                <EditorContextMenu sourceElectronId={menu.target.sourceElectronId}/>
+            ))}
         </div>,
         document.body
     )

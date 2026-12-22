@@ -8,7 +8,7 @@ const api: IpcApi = {
   },
   electron:{
     read: (rootPath, atomName, filename) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_READ,  rootPath, atomName, filename),
-    save: (rootPath, atomName, filename, content) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_SAVE,  rootPath, atomName, filename, content),
+    save: (rootPath, atomName, filename, content, electronId) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_SAVE,  rootPath, atomName, filename, content, electronId),
     create: (rootPath, atomName, electronName) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_CREATE, rootPath, atomName, electronName),
     rename: (rootPath,atomName, electronId, newElectronName) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_RENAME, rootPath, atomName, electronId, newElectronName),
     delete: (rootPath, atomName, electronId) => ipcRenderer.invoke(IPC_CHANNELS.ELECTRON_DELETE, rootPath, atomName, electronId),
