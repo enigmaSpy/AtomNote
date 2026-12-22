@@ -1,18 +1,16 @@
-import Markdown, { type Components } from "react-markdown";
-//import rehypeRaw from "rehype-raw";
-import remarkGfm from "remark-gfm";
-import styles from './NoteEditor.module.css'
-import { CodeReference } from "@renderer/features/code-reference/components/CodeReference";
-import { createContext, useContext } from "react";
 import { updateCodeRefHash } from "@renderer/features/code-reference/utils/updateCodeRefHash";
-import { replaceMarkdownRange } from "../utils/replaceMarkdownRange";
-interface MarkdownPreviewProps {
+import { replaceMarkdownRange } from "../../utils/replaceMarkdownRange";
+import { CodeReference } from "@renderer/features/code-reference/components/CodeReference";
+import type { Components } from "react-markdown";
+import { createContext, useContext } from "react";
+
+export interface MarkdownPreviewProps {
     content: string;
     onContentChange:(content: string)=>void;
 }
-const MarkdownEditorContext = createContext<MarkdownPreviewProps|null>(null);
+export const MarkdownEditorContext = createContext<MarkdownPreviewProps|null>(null);
 
-const MarkdownPre: NonNullable<Components["pre"]> = ({node,children,...props})=>{
+export const MarkdownPre: NonNullable<Components["pre"]> = ({node,children,...props})=>{
     const editor = useContext(MarkdownEditorContext);
     const codeNode = node?.children[0];
     if (codeNode?.type !== "element" ||codeNode.tagName !== "code") {
@@ -48,25 +46,4 @@ const MarkdownPre: NonNullable<Components["pre"]> = ({node,children,...props})=>
                 : {})}
         />
     );
-}
-const markdownComponents: Components={
-    pre: MarkdownPre
-}
-
-export const MarkdownPreview = ({content,onContentChange}:MarkdownPreviewProps) => {
-    return (
-        <MarkdownEditorContext.Provider value={{content,onContentChange}}>
-            <div className={styles.previewMode}>   
-                <Markdown
-                    //rehypePlugins={[rehypeRaw]}
-                    remarkPlugins={[remarkGfm]}
-                    disallowedElements={['input']}
-                    components={markdownComponents}
-                        
-                >{/*//TODO : remarkGfm odpala linki, do ogarnięcia + custom components*/} 
-                    {content}
-                </Markdown>
-            </div>
-        </MarkdownEditorContext.Provider>
-    )
 }
