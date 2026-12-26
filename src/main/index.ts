@@ -11,6 +11,7 @@ import { registerReferencesIpc } from './ipc/references.ipc'
 import { registerUseCase } from './ipc/usecase.icp'
 import { registerCodeRefIpc } from './ipc/code-ref.ipc'
 import { registerCodeSourceIpc } from './ipc/code-sources.ipc'
+import {  registerRegistryIcp } from './ipc/registry.icp'
 
 function createWindow(): void {
   // Create the browser window.
@@ -71,6 +72,7 @@ app.whenReady().then(() => {
   registerUseCase();
   registerCodeRefIpc();
   registerCodeSourceIpc();
+  registerRegistryIcp()
   createWindow();
 
   app.on('activate', function () {

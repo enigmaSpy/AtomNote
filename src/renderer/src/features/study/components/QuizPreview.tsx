@@ -10,6 +10,7 @@ import type { ErrorCode } from "@shared/domain/errors.types";
 import { ReturnButton } from "@renderer/shared/components/ReturnButton";
 import { QuizQuestionForm } from "./QuizQuestionForm";
 import styles from './Study.module.css'
+import { DeleteSVG, EditSVG } from "@renderer/shared/icons/AtomIcons";
 
 export const QuizPreview = () => {
     const currentElectronId = useWorldlineStore(state => state.atomPointer.electronId);
@@ -138,13 +139,17 @@ export const QuizPreview = () => {
                                                 className={styles.deleteButton}
                                                 disabled={isSavingSession || isDeleting }
                                                 onClick={(e)=>handleDelete(question.id,e)}
-                                            >🗑️</button>
+                                            >
+                                                <DeleteSVG className={styles.svgBtn}/>
+                                            </button>
                                             <button
                                                 type="button"
                                                 className={styles.editButton}
                                                 disabled={isSavingSession || isDeleting }
                                                 onClick={(e)=>handleEdit(question.id,e)}
-                                            >✏️</button>
+                                            >
+                                                <EditSVG className={styles.svgBtn}/>
+                                            </button>
                                         </div>
                                 </div>
                             </div>

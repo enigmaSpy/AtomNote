@@ -10,3 +10,12 @@ export const AtomMetaSchema = z.object({
 });
 export type AtomMeta = z.infer<typeof AtomMetaSchema>
 
+export const AtomMetaPatchSchema = z.object({
+    description: z.string().optional(),
+    domain: z.object({
+        name: z.string().trim().min(1),
+        color: z.string()
+    }).nullable().optional()
+}).strict();
+
+export type AtomMetaPatch = z.infer<typeof AtomMetaPatchSchema>;

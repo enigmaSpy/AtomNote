@@ -1,5 +1,5 @@
 import { writeJsonWithSchema } from "@main/utils/json";
-import type { AtomCreatePayload, CreateAtomOutput } from "@shared/domain/atom.types";
+import type { AtomCreatePayload, AtomMutationOutput  } from "@shared/domain/atom.types";
 import type { Status } from "@shared/domain/status.types";
 import type { Domain, DomainsDict } from "@shared/domain/worldline.types";
 import { AtomMetaSchema, type AtomMeta } from "@shared/schemas/atom.schema";
@@ -14,7 +14,7 @@ import { validateFileName } from "@shared/utils/fileName";
 
 
 
-export  async function createAtom(rootPath:string, name: string, domain: Domain, atomPayload:AtomCreatePayload):Promise<Status<CreateAtomOutput>>{
+export  async function createAtom(rootPath:string, name: string, domain: Domain, atomPayload:AtomCreatePayload):Promise<Status<AtomMutationOutput >>{
     const id= randomUUID() as AtomId;
     const now = new Date().toISOString();
     const atomContent:AtomMeta ={

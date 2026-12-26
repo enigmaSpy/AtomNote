@@ -15,7 +15,7 @@ export type AtomDict = Record<AtomId, AtomView>;
 
 export type AtomCreatePayload = Omit<AtomMeta, 'id' | 'domainId' | 'createdAt' | 'updatedAt'>;
 
-export type CreateAtomOutput = {
+export type AtomMutationOutput  = {
     atomMeta: AtomMeta;
     domain: DomainsDict | null;
 };

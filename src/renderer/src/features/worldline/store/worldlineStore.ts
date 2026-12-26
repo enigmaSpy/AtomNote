@@ -5,7 +5,7 @@ import type { DeleteElectronResult, ElectronSavePayload, ElectronView } from '@s
 import type { Status } from '@shared/domain/status.types';
 import type { Domain, DomainsDict, ParsedWorldline } from '@shared/domain/worldline.types';
 import type { RegistryEntryView } from '@shared/domain/worldlineRegistry.types';
-import type { AtomMeta } from '@shared/schemas/atom.schema';
+import type { AtomMeta, AtomMetaPatch } from '@shared/schemas/atom.schema';
 import type { ElectronMeta } from '@shared/schemas/electron.schema';
 import type { AtomId, ElectronId, WorldlineId } from '@shared/schemas/ids.schema';
 import { calculateAtomMastery } from '@shared/utils/mastery';
@@ -41,6 +41,7 @@ interface WorldlineStoreActions{
     createAtom: (atomContent:Omit<AtomMeta, 'id'|'domainId'|'createdAt'|'updatedAt'>, atomName:string, domain: Domain)=>Promise<Status>;
     renameAtom: (atomId:AtomId, newAtomName: string)=>Promise<Status>;
     deleteAtom: (atomId: AtomId)=>Promise<Status>;
+    updateAtom: (atomId:AtomId, patch:AtomMetaPatch)=>Promise<Status>,
 
     createElectron: (atomId: AtomId, electronName: string)=>Promise<Status>;
     renameElectron: (atomId: AtomId, electronId: ElectronId, newElectronName:string)=>Promise<Status>;
@@ -118,7 +119,10 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             return {status: 'ok'}
         },
         unregisterWorldline: async(id)=>{
-
+            const unregisterResult = await window.api.registry.unregisterWorldline(id);
+            if(unregisterResult.status==='error') return unregisterResult;
+            const actions = get().actions;
+            await actions.fetchRegistry();
             return {status: 'ok'}
         },
         setAtomPointer: (pointer)=> {
@@ -239,7 +243,33 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             }
             return {status: 'ok'}
         },
-
+        updateAtom:async(atomId, patch)=> {
+            const worldline = get().worldlineData?.worldline;
+            if(!worldline)return{
+                status: 'error',
+                code:'ERR_WORLDLINE_NOT_FOUND'
+            }
+            const {rootPath} = worldline;
+            const atom =worldline.atoms[atomId];
+            if(!atom)return{
+                status:'error',
+                code: 'ERR_ATOM_NOT_FOUND'
+            }
+            const result = await window.api.atom.update(rootPath, atom.name, atomId, patch);
+            if(result.status === 'error') return result;
+            const {atomMeta, domain} = result.data;
+            set(state=>{
+                const currentWorldline = state.worldlineData?.worldline;
+                if(currentWorldline?.rootPath !== rootPath) return;
+                const currentAtom = currentWorldline.atoms[atomId];
+                if(!currentAtom)return;
+                currentAtom.meta=atomMeta;
+                if(domain){
+                    Object.assign(currentWorldline.domains, domain);
+                }
+            })
+            return {status: 'ok'}
+        },
         createElectron: async(atomId, electronName)=>{
             const { worldlineData } = get();
 

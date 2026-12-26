@@ -27,7 +27,7 @@ interface EditorSelection{
  * @returns zwraca widok notatki
  */
 export const NoteEditor = () => {
-    const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false);
+    const [isPreviewMode, setIsPreviewMode] = useState<boolean>(true);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [content, setContent] = useState<string>("");
     const [codeError, setCodeError] = useState<ErrorCode|null>(null);

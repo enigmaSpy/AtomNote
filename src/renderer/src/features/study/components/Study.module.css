@@ -13,7 +13,7 @@
     font-size: 1rem;
     font-weight: 600;
     padding: 0.75rem 1.5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border: none;
     cursor: pointer;
     transition:
@@ -80,7 +80,7 @@ form button{
   box-sizing: border-box;
 
   background-color: var(--card-bg, #ffffff);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--card-border, rgba(0, 0, 0, 0.08));
 
   box-shadow:
@@ -104,8 +104,9 @@ form button{
   background-color: var(--bg-surface-1);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 1.25rem;
+  padding: 1rem;
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
 .formTitle {
@@ -220,20 +221,31 @@ form .editButtonsWrapper{
   button{
     width: 100%;
     transition: background-color 0.15s ease;
+    display: flex;
+    justify-content: center;
+    padding: 2px;
   }
   button:first-child{
     background-color: var(--color-error-tonal);
+    color: var(--color-error);
     border-radius: var(--radius-full) var(--radius-md) var(--radius-md) var(--radius-md);
     &:hover:not(:disabled){
       background-color: var(--color-error);
+      color: var(--color-error-tonal);
     }
   }
   button:last-child{
     background-color: var(--color-warning-tonal);
+    color: var(--color-warning);
     &:hover:not(:disabled){
       background-color: var(--color-warning);
+      color: var(--color-warning-tonal);
     }
   }
+}
+.svgBtn{
+  font-size: 24px;
+  display: block;
 }
 .buttonsWrapper{
   display: flex;

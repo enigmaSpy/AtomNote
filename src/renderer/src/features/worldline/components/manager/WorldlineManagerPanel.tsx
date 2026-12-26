@@ -3,6 +3,7 @@ import { useWorldlineActions, useWorldlineStore } from "@renderer/features/world
 import type { RegistryEntryView } from "@shared/domain/worldlineRegistry.types";
 import type { ErrorCode } from "@shared/domain/errors.types";
 import styles from "./WorldlineManagerPanel.module.css";
+import type { WorldlineId } from "@shared/schemas/ids.schema";
 
 export const WorldlineManagerPanel = () => {
     const registry = useWorldlineStore(state => state.registry);
@@ -10,7 +11,7 @@ export const WorldlineManagerPanel = () => {
         state => state.worldlineData?.worldline
     );
 
-    const { openWorldline, createWorldline, importWorldline } = useWorldlineActions();
+    const { openWorldline, createWorldline, importWorldline, unregisterWorldline } = useWorldlineActions();
     const [isOpen, setIsOpen] = useState(false);
     const [isCreating, setIsCreating] = useState(false);
     const [newName, setNewName] = useState('');
@@ -121,7 +122,13 @@ export const WorldlineManagerPanel = () => {
             setIsOpen(false);
         });
     };
-
+    const handleUnregister =async(id:WorldlineId)=>{
+        await runBusy(async()=>{
+            const result = await unregisterWorldline(id);
+            if(result.status === 'error') setLocalError(result.code);
+            console.log('UNREGISTER:', id, result)
+        })
+    }
     return (
         <div className={styles.anchor} ref={containerRef}  data-open={isOpen}>
             <div className={styles.panel} data-open={isOpen}>
@@ -181,25 +188,31 @@ export const WorldlineManagerPanel = () => {
                             )}
                             <div className={styles.registry}>
                                 {registry.map(entry => (
-                                    <button
-                                        type="button"
-                                        key={entry.id}
-                                        className={styles.entry}
-                                        data-selected={entry.id === worldline?.id}
-                                        data-availability={entry.id === worldline?.id? 'active':entry.availability}
-                                        disabled={isBusy || entry.availability !== 'available'}
-                                        onClick={() => handleSelect(entry)}
-                                    >
-                                        <div className={styles.entryInfo}>
-                                            <span className={styles.entryName}>{entry.name}</span>
-                                            <span className={styles.entryPath}>{entry.rootPath}</span>
-                                        </div>
-                                        <span className={styles.availability}>
-                                            {entry.id === worldline?.id &&
-                                                entry.availability === 'available' ? 'active' : entry.availability
-                                            }
-                                        </span>
-                                    </button>
+                                    <div className={styles.wrapperBtn} key={entry.id}>
+                                        <button
+                                            type="button"
+                                            className={styles.entry}
+                                            data-selected={entry.id === worldline?.id}
+                                            data-availability={entry.id === worldline?.id? 'active':entry.availability}
+                                            disabled={isBusy || entry.availability !== 'available'}
+                                            onClick={() => handleSelect(entry)}
+                                        >
+                                            <div className={styles.entryInfo}>
+                                                <span className={styles.entryName}>{entry.name}</span>
+                                                <span className={styles.entryPath}>{entry.rootPath}</span>
+                                            </div>
+                                            
+                                            <span className={styles.availability}>
+                                                {entry.id === worldline?.id &&
+                                                    entry.availability === 'available' ? 'active' : entry.availability
+                                                }
+                                            </span>
+                                            
+                                        </button>
+                                        <button type="button" className={styles.unlinkBtn} aria-label="Odepnij" title="Odepnij" onClick={()=>handleUnregister(entry.id)}>
+                                            -
+                                        </button>
+                                    </div>
                                 ))}
                             </div>
                             {registry.length === 0 && !isCreating && (

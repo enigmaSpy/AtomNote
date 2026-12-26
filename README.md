@@ -145,7 +145,7 @@ npm run dev
     - [x] Create
     - [x] Read (Parse)
     - [x] Update
-    - [ ] Delete
+    - [x] Unlink
   - Atom:
     - [x] Create
     - [x] Read
@@ -166,24 +166,22 @@ npm run dev
       - [x] Delete
       - [x] Study Session
     - Quizzes:
-      - [x] Create *(schema & backend service ready)*
+      - [x] Create
       - [x] Read
       - [x] Update
       - [x] Delete
       - [x] Study Session
-  - [ ] Electron Links
+  - [x] Electron Links
   - [x] Atom & Electron References 
-  - [ ] Worldline Graph *(in progress)*
-  - [ ] Atom Graph
+  - [x] Reference to Code
+  - [x] Worldline Graph
+  - [x] Atom Graph
   - [ ] Artifact Cache (`__cache__/`)
-  - [ ] Custom Markdown Components
-  - [ ] Polished UI/UX & quick-capture shortcuts
 - [ ] **Stream View**
   - [ ] Daily notes
   - [ ] Fast notes
-
 ### Post-MVP Technical Roadmap
-
-- Protect concurrent filesystem mutations with a Worldline-level mutex.
-- Handle partial deletion failures with clean rollback/recovery guarantees.
-- Automatically purge orphaned Electron links and study decks on deletion.
+- [ ] Custom Markdown Components
+- [ ] Protect concurrent filesystem mutations with a Worldline-level mutex.
+- [ ] Handle partial deletion failures with clean rollback/recovery guarantees.
+- [ ] Automatically purge orphaned Electron links and study decks on deletion.

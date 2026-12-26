@@ -1,7 +1,8 @@
 import type { Worldline } from "@shared/domain/worldline.types";
 import type { WorldlineGraphLink, WorldlineGraphNode } from "./buildWorldlineGraph";
 import type { ElectronToAtom } from "@shared/domain/electron.types";
-import type { AtomId } from "@shared/schemas/ids.schema";
+import { type ElectronId, type AtomId } from "@shared/schemas/ids.schema";
+import type { ReferenceObject } from "@shared/schemas/edges.schema";
 
 export type  AtomNoteRole = 
     | 'nucleus'
@@ -14,6 +15,7 @@ export type AtomViewNode = WorldlineGraphNode &{
     y?: number;
     fx?: number;
     fy?: number;
+    externalLinks?: ReferenceObject;
 }
 interface AtomGraphResult{
     nodes:AtomViewNode[],
@@ -28,6 +30,7 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
     if(!atom) return {nodes: [], links:[]};
     const domain =  atom?.meta.domainId ? worldline.domains[atom?.meta.domainId]:null;
     const electrons = Object.values(atom.electrons);
+    const wormholes = worldline.links;
     nodes.push({
         type: 'atom',
         role: 'nucleus',
@@ -44,8 +47,8 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
         fx: 0,
         fy: 0
     });
-    const electronLinks = worldline.links;
     for(const electron of electrons){
+        const externalLinks = wormholes[electron.id];
         nodes.push({
             type: 'electron',
             role: 'owned',
@@ -56,9 +59,10 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
             name:electron.filename,
             mastery: electron.mastery,
             tags: electron.tags,
+            ...(externalLinks&&{externalLinks})
         });
-        
     }
+    
     const references = worldline.references[atomId];
     const atomRefs =references?.atoms??[];
     const electronRefs = references?.electrons??[];
@@ -86,6 +90,7 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
             weight: 1
         });
     }
+    
     for(const electronRefId of electronRefs){
         const ownerAtomId = electronToAtom[electronRefId];
         if (!ownerAtomId) continue;
@@ -113,5 +118,56 @@ export const buildAtomGraph=(worldline: AtomGraphInput ,electronToAtom: Electron
             weight: 1
         });
     }
+    const internalNodesIds = new Set(
+        nodes.map(node => node.id)
+    );
+
+    for (const node of nodes) {
+        if (node.type !== 'electron' || node.role !== 'owned') continue;
+
+        const currentLinks = wormholes[node.id];
+        if (!currentLinks) continue;
+
+        const externalLinks: ReferenceObject = {
+            atoms: [],
+            electrons: []
+        };
+
+        for (const targetId of currentLinks.atoms) {
+            if (!atoms[targetId]) continue;
+
+            if (internalNodesIds.has(targetId)) {
+                links.push({
+                    source: node.id,
+                    target: targetId,
+                    type: 'link',
+                    weight: 1
+                });
+            } else {
+                externalLinks.atoms.push(targetId);
+            }
+        }
+        for (const targetId of currentLinks.electrons) {
+            if (targetId === node.id) continue;
+            const ownerId = electronToAtom[targetId];
+            if (!ownerId || !atoms[ownerId]?.electrons[targetId]) {
+                continue;
+            }
+            if (internalNodesIds.has(targetId)) {
+                links.push({
+                    source: node.id,
+                    target: targetId,
+                    type: 'link',
+                    weight: 1
+                });
+            } else {
+                externalLinks.electrons.push(targetId);
+            }
+        }
+        if (externalLinks.atoms.length || externalLinks.electrons.length) {
+            node.externalLinks = externalLinks;
+        }
+    }
+
     return { nodes, links };
 }

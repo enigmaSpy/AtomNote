@@ -170,7 +170,7 @@
         cursor: not-allowed;
     }
     /*"invalid" | "available" | "missing" | "inaccessible" | "id-mismatch"*/
-
+    
     &[data-availability="active"] .availability {
         color: var(--color-info);
     }
@@ -185,6 +185,17 @@
     &[data-availability="invalid"] .availability, 
     &[data-availability="id-mismatch"] .availability{
         color: var(--color-error);
+    }
+}
+.wrapperBtn{
+    display: flex;
+    gap: 2px;
+    .unlinkBtn{
+        text-align: right;
+        padding: 5px;
+        &:hover{
+            color: var(--color-error);
+        }
     }
 }
 

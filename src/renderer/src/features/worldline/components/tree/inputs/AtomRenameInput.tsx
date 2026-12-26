@@ -6,10 +6,11 @@ import { useEffect, useRef, useState, type JSX, type KeyboardEvent } from 'react
 import styles from '../AtomTree.module.css'
 
 interface AtomRenameInputProps {
-  atom: AtomView
+  atom: AtomView;
+  onBlur: ()=>void;
 }
 
-export const AtomRenameInput = ({ atom }: AtomRenameInputProps): JSX.Element => {
+export const AtomRenameInput = ({ atom, onBlur }: AtomRenameInputProps): JSX.Element => {
   const { renameAtom } = useWorldlineActions()
   const { setActiveUiMode } = useUIActions()
   const [atomError, setAtomError] = useState<string | null>(null)
@@ -54,7 +55,7 @@ export const AtomRenameInput = ({ atom }: AtomRenameInputProps): JSX.Element => 
           setAtomError(null)
         }}
         onKeyDown={handleKeyDown}
-        onBlur={() => setActiveUiMode(null)}
+        onBlur={onBlur}
         placeholder="Nazwa atomu"
         aria-label="Nazwa atomu"
       />

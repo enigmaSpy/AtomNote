@@ -25,12 +25,15 @@
   gap: .3rem;
   transition: color .2s ease-in;
   cursor: default;
+  font-size: var(--font-size-sm);
+  background: var(--bg-surface-3);
+  color: var(--text-secondary);
   &:has(.tagDelete:hover){
     color: var(--color-error);
     border: 1px solid var(--border-strong);
   }
   .tagDelete{
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-md);
   }
   .tagDelete:hover{
     cursor: pointer;

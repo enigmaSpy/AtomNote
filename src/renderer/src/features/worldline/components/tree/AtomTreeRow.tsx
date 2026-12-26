@@ -57,7 +57,7 @@ export const AtomTreeRow = memo(function AtomTreeRow({
   if (isEditing) {
     return (
       <div className={styles.atomRow}>
-        <AtomRenameInput atom={atom} />
+        <AtomRenameInput atom={atom} onBlur={() => setActiveUiMode(null)}/>
       </div>
     )
   }

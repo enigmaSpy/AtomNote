@@ -1,9 +1,8 @@
 import ForceGraph2D, { type ForceGraphMethods } from 'react-force-graph-2d';
 import { buildWorldlineGraph, type WorldlineGraphLink, type WorldlineGraphNode } from '../utils/buildWorldlineGraph';
 import { useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { nodePick } from '../utils/nodePick';
-import { forceX, forceY } from 'd3-force';
 
 
 export const WorldlineGraph = () => {
@@ -19,14 +18,6 @@ export const WorldlineGraph = () => {
         }
     }, [worldline]);
 
-    useEffect(()=>{
-        const fg = fgRef.current;
-        if(!fg) return;
-        fg.d3Force('charge')?.strength(-40).distanceMax(190);
-        fg.d3Force('x', forceX(0).strength(0.01));
-        fg.d3Force('y', forceY(0).strength(0.01));
-        fg.d3ReheatSimulation();
-    },[graphData]);
     if(!graphData) return null;
 
     return(

@@ -8,6 +8,7 @@ import type { StudyItemEntry } from '@shared/domain/study.types';
 import { useUIActions } from '@renderer/shared/store/uiStore';
 import { useStudySessionActions } from '@renderer/features/study/store/studySessionStore';
 import { ReturnButton } from '@renderer/shared/components/ReturnButton';
+import { DeleteSVG, EditSVG } from '@renderer/shared/icons/AtomIcons';
 export const FlashcardsPreview = () => {
   type Side = 'front'|'back';
   
@@ -203,8 +204,12 @@ const cancleEditHandle=()=>{
               <div className={styles.manageWrapper}>
                 <span className={styles.masteryBadge}>mastery: {Number(flashcard.mastery).toFixed(2)}</span>
                 <div className={styles.buttonsWrapper}>
-                  <button className={styles.deleteButton} onClick={(e)=>{deleteHandler(flashcard.id, e)}}>🗑️</button>
-                  <button className={styles.editButton} onClick={(e)=>setEditHandler(flashcard.id, e)}>✏️</button>
+                  <button className={styles.deleteButton} onClick={(e)=>{deleteHandler(flashcard.id, e)}}>
+                    <DeleteSVG className={styles.svgBtn}/>
+                  </button>
+                  <button className={styles.editButton} onClick={(e)=>setEditHandler(flashcard.id, e)}>
+                    <EditSVG className={styles.svgBtn}/>
+                  </button>
                 </div>
               </div>
             </div>

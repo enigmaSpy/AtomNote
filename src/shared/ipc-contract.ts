@@ -1,4 +1,4 @@
-import type { AtomCreatePayload, CreateAtomOutput } from "./domain/atom.types";
+import type { AtomCreatePayload, AtomMutationOutput,  } from "./domain/atom.types";
 import type { ResolvedCodeRef } from "./domain/codeRef.types";
 import type { LinksSyncResult, NodeRef } from "./domain/edges.types";
 import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
@@ -6,6 +6,7 @@ import type { Status } from "./domain/status.types";
 import type { CompleteStudySessionOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
 import type { CreateWorldlineRes, Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
 import type { RegistryEntryView } from "./domain/worldlineRegistry.types";
+import type { AtomMetaPatch } from "./schemas/atom.schema";
 import type { CodeRef, CodeSource, CodeSourcePatch, CodeSourceRegistry } from "./schemas/codeSources.schema";
 import type { AtomReferencesDisk, ReferenceObject } from "./schemas/edges.schema";
 import type { ElectronsMetaDisc } from "./schemas/electron.schema";
@@ -19,9 +20,10 @@ export interface IpcApi{
         assignDomain(rootPath: string, domainName: string, color: string):Promise<Status<DomainsDict>>
     },
     atom:{
-        create(rootPath: string,name: string, domain: Domain, content: AtomCreatePayload):Promise<Status<CreateAtomOutput>>;
+        create(rootPath: string,name: string, domain: Domain, content: AtomCreatePayload):Promise<Status<AtomMutationOutput>>;
         delete(rootPath: string, name: string, atomId: AtomId):Promise<Status<AtomReferencesDisk | undefined>>;
-        rename(rootPath: string, oldAtomName: string, newAtomName: string):Promise<Status>
+        rename(rootPath: string, oldAtomName: string, newAtomName: string):Promise<Status>;
+        update(rootPath: string,atomName: string,atomId: AtomId,patch: AtomMetaPatch): Promise<Status<AtomMutationOutput>>
     },
     electron:{
         read(rootPath: string, atomName: string, filename:string):Promise<string>,
@@ -72,6 +74,7 @@ export const IPC_CHANNELS = {
     ATOM_CREATE: 'atom:create',
     ATOM_DELETE: 'atom:delete',
     ATOM_RENAME: 'atom:rename',
+    ATOM_UPDATE: 'atom:update',
 
     ELECTRON_READ: 'electron:read',
     ELECTRON_SAVE: 'electron:save',
