@@ -9,6 +9,8 @@
     --bg-sunken: light-dark(#EDF1F3, #14171A);
     --bg-surface-1: light-dark(#FFFFFF, #22272B);
     --bg-surface-2: light-dark(#F2F5F6, #282E33);
+    --bg-surface-3: light-dark(#ffffff12, #e7e7e712);
+    
 
     /* =========================
        Typography
@@ -30,7 +32,7 @@
     --accent-tonal-bg: light-dark(#DAF0F0, #223236);
     --accent-tonal-hover: light-dark(#BBF1F1, #2A3D42);
 
-    --accent-foreground: light-dark(#FFFFFF, #14171A);
+    --accent-foreground: light-dark(#FFFFFF, #14171ae1);
 
     /* =========================
        Semantic colors
