@@ -38,4 +38,21 @@ export function validateFileName(filename: string):ValidStatus{
     return {valid: true}
 }
 
+export function validateQuickNoteFilename(filename: string):ValidStatus {
+    if (filename !== filename.trim()) {
+        return {
+            valid: false,
+            reason: 'Nazwa nie może zaczynać ani kończyć się spacją'
+        };
+    }
+    const validation = validateFileName(filename);
+    if (!validation.valid) return validation;
+    if (!/\.(md|txt)$/i.test(filename)) {
+        return {
+            valid: false,
+            reason: 'Obsługiwane rozszerzenia to .md oraz .txt'
+        };
+    }
+    return { valid: true };
+}
 export const removeFileExt=(filename)=>filename.replace(/\.[^/.]+$/, "");

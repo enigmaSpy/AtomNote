@@ -13,6 +13,9 @@ export function getWorldlineRegistryPath(): string {
 export function getCodeSourceRegistryPath(): string {
     return join(getAppDataPath(), 'code-sources.json');
 }
+export function getAppSettingsPath():string{
+    return join(getAppDataPath(), 'settings.json')
+}
 
 const isWin = process.platform === 'win32';
 export function normalizeRootPath(p:string):string{

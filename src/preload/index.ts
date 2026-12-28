@@ -50,9 +50,24 @@ const api: IpcApi = {
     updateCodeSource:(id, patch)=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_UPDATE, id, patch),
     unregisterCodeSource:(id)=>ipcRenderer.invoke(IPC_CHANNELS.CODESOURCE_UNREGISTER, id),
   },
-    codeRef:{
+  codeRef:{
         resolveCodeRef:(ref)=>ipcRenderer.invoke(IPC_CHANNELS.CODEREF_RESOLVE, ref)
+  },
+  stream: {
+    initialize: (rootPath) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_INITIALIZE, rootPath),
+    open: () =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_OPEN),
+    journal: {
+        read: (date) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_JOURNAL_READ,date),
+        save: (date, content) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_JOURNAL_SAVE,date,content)
+    },
+    notes: {
+        create: (name) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_NOTE_CREATE,name),
+        read: (filename) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_NOTE_READ,filename),
+        save: (filename, content) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_NOTE_SAVE,filename,content),
+        rename: (filename, newName) =>ipcRenderer.invoke(IPC_CHANNELS.STREAM_NOTE_RENAME,filename,newName),
+        delete: (filename) => ipcRenderer.invoke(IPC_CHANNELS.STREAM_NOTE_DELETE,filename)
     }
+}
 }
 
 try {

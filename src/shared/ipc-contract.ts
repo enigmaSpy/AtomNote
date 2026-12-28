@@ -3,6 +3,7 @@ import type { ResolvedCodeRef } from "./domain/codeRef.types";
 import type { LinksSyncResult, NodeRef } from "./domain/edges.types";
 import type { DeleteElectronResult, UpdateElectronTagsReturn } from "./domain/electron.types";
 import type { Status } from "./domain/status.types";
+import type { JournalDate, QuickNote, StreamData } from "./domain/stream.types";
 import type { CompleteStudySessionOutput, StudyItemEntry, StudyItemEntryEdit, StudyItemsPacket, StudyType } from "./domain/study.types";
 import type { CreateWorldlineRes, Domain, DomainsDict, ParsedWorldline } from "./domain/worldline.types";
 import type { RegistryEntryView } from "./domain/worldlineRegistry.types";
@@ -65,6 +66,21 @@ export interface IpcApi{
         createAndRegisterWorldline(dirName: string, name: string):Promise<Status<CreateWorldlineRes>>;
         importWorldlineUseCase(rootPath: string): Promise<Status<CreateWorldlineRes>>,
         openWorldline(id: WorldlineId):Promise<Status<ParsedWorldline>>
+    },
+    stream:{
+        initialize(rootPath: string): Promise<Status<string>>;
+        open(): Promise<Status<StreamData>>;
+        journal: {
+            read(date: JournalDate): Promise<Status<string>>;
+            save(date: JournalDate, content: string): Promise<Status>;
+        };
+        notes: {
+            create( name: string): Promise<Status<QuickNote>>;
+            read(filename: string): Promise<Status<string>>;
+            save(filename: string, content: string): Promise<Status<QuickNote>>;
+            rename(filename: string, newName: string): Promise<Status<string>>;
+            delete(filename: string): Promise<Status>;
+        };
     }
 }
 
@@ -106,5 +122,18 @@ export const IPC_CHANNELS = {
     CODESOURCE_REGISTER: 'codeSources:registerCodeSource',
     CODESOURCE_UPDATE: 'codeSources:updateCodeSource',
     CODESOURCE_UNREGISTER: 'codeSources:unregisterCodeSource',
+    
     CODEREF_RESOLVE: 'codeRef:resolveCodeRef',
+
+    STREAM_INITIALIZE: 'stream:initialize',
+    STREAM_OPEN: 'stream:open',
+
+    STREAM_JOURNAL_READ: 'stream:journal:read',
+    STREAM_JOURNAL_SAVE: 'stream:journal:save',
+
+    STREAM_NOTE_CREATE: 'stream:note:create',
+    STREAM_NOTE_READ: 'stream:note:read',
+    STREAM_NOTE_SAVE: 'stream:note:save',
+    STREAM_NOTE_RENAME: 'stream:note:rename',
+    STREAM_NOTE_DELETE: 'stream:note:delete',
 } as const

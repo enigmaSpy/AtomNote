@@ -141,7 +141,7 @@ export type ResolveCodeRefError =
     | 'ERR_CODEREF_BINARY_FILE'
     | 'ERR_CODEREF_OUT_OF_RANGE'
     | 'ERR_CODESOURCE_INVALID';
-
+export type StreamErrorCode = 'ERR_STREAM_NOT_CONFIGURED'|'ERR_JOURNAL_ENTRY_NOT_FOUND'|'ERR_JOURNAL_ENTRY_LOCKED';
 export type ErrorCode =
     | CommonErrorCode
     | WorldlineErrorCode
@@ -154,4 +154,5 @@ export type ErrorCode =
     | RegistryErrorCode
     | QuizErrorCode
     | CodeSourceErrorCode
-    | ResolveCodeRefError;
+    | ResolveCodeRefError
+    | StreamErrorCode;
