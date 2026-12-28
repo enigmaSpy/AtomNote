@@ -29,6 +29,7 @@ export const AtomRenameInput = ({ atom, onBlur }: AtomRenameInputProps): JSX.Ele
         setAtomError(renameResult.code)
         return
       }
+      onBlur()
       setActiveUiMode(null)
     } else if (e.key === 'Escape') {
       setNewAtomName(atom.name)

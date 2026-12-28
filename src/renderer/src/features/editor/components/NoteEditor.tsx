@@ -1,16 +1,16 @@
-import { markdown } from "@codemirror/lang-markdown";
 import { CodeRefTools, type CodeRefEditorView } from "@renderer/features/code-reference/components/CodeRefTools";
 import { useActiveAtomName } from "@renderer/features/worldline/hooks/useActiveAtomName";
 import { useActiveElectronName } from "@renderer/features/worldline/hooks/useActiveElectronName";
 import { useWorldlineActions, useWorldlineStore } from "@renderer/features/worldline/store/worldlineStore";
+import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore";
 import type { ElectronSavePayload } from "@shared/domain/electron.types";
 import { type ErrorCode } from "@shared/domain/errors.types";
-import ReactCodeMirror, { Text } from "@uiw/react-codemirror";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { MarkdownPreview } from "./markdown/MarkdownPreview";
-import styles from "./NoteEditor.module.css";
 import type { ElectronId } from "@shared/schemas/ids.schema";
-import { useUIActions, useUIStore } from "@renderer/shared/store/uiStore";
+import { Text } from "@uiw/react-codemirror";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { MarkdownEditor } from "../../../shared/components/markdown/MarkdownEditor";
+import styles from "./NoteEditor.module.css";
+import { NotePreview } from "./markdown/NotePreview";
 interface LoadedElectron extends ElectronSavePayload{
     isDirty: boolean;
 }
@@ -204,23 +204,17 @@ export const NoteEditor = () => {
             </div>
             {codeError&&<div className="errorInfo">{codeError}</div>}
             {isPreviewMode?(
-                <MarkdownPreview 
+                <NotePreview
                     content={content}
-                    onContentChange={handleContentChange}    
-                /> 
+                    onContentChange={handleContentChange}
+                />
             ):(
-                //TODO: Dostosować zmiaę motywu to obecnej kolorysyki
-                <div onContextMenu={handleContextMenu}>
-                    <ReactCodeMirror 
-                        value={content}
-                        className={styles.editMode}
-                        height="96svh"
-                        extensions={[markdown()]}
-                        onChange={handleContentChange}
-                        onCreateEditor={view=>{codeView.current=view}}
-                        theme='dark'
-                    />
-                </div>
+                <MarkdownEditor 
+                    onContextMenu={handleContextMenu} 
+                    onChange={handleContentChange}
+                    editorRef={codeView}
+                    content={content}
+                />
             )}
         </div>
     );

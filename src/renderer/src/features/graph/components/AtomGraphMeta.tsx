@@ -1,11 +1,17 @@
+import { DomainPicker } from '@renderer/features/domain/DomainPicker';
 import { AtomRenameInput } from '@renderer/features/worldline/components/tree/inputs/AtomRenameInput';
 import { useWorldlineActions, useWorldlineStore } from '@renderer/features/worldline/store/worldlineStore';
-import { ReturnButton } from '@renderer/shared/components/ReturnButton'
-import { useUIActions } from '@renderer/shared/store/uiStore'
-import { useState } from 'react';
-import { getAtomStats } from '../utils/getAtomStats';
-import styles from './Graph.module.css'
+import { ReturnButton } from '@renderer/shared/components/ReturnButton';
+import { EditSVG } from '@renderer/shared/icons/AtomIcons';
+import { useUIActions } from '@renderer/shared/store/uiStore';
+import type { ErrorCode } from '@shared/domain/errors.types';
+import type { Domain } from '@shared/domain/worldline.types';
 import { formatDate } from '@shared/utils/formatDate';
+import { useState, type FormEvent } from 'react';
+import { getAtomStats } from '../utils/getAtomStats';
+import styles from './Graph.module.css';
+import { AtomDescriptionEditor } from './AtomDescriptionEditor';
+
 export const AtomGraphMeta = () => {
   const atomId = useWorldlineStore(state => state.atomPointer.atomId);
   const { updateAtom } = useWorldlineActions();
@@ -14,43 +20,108 @@ export const AtomGraphMeta = () => {
         :undefined
   );
   const domainId = atom?.meta.domainId;
-  const domain = useWorldlineStore(state =>domainId
-        ?state.worldlineData?.worldline.domains[domainId]
-        : undefined
-    );
-    const references = useWorldlineStore(state =>atomId
-          ?state.worldlineData?.worldline.references[atomId]
-          :undefined
-    );
+  const domains = useWorldlineStore(state =>state.worldlineData?.worldline.domains)
+  const domain = domainId&&domains?domains[domainId]:undefined
+  const references = useWorldlineStore(state =>atomId
+        ?state.worldlineData?.worldline.references[atomId]
+        :undefined
+  );
 
-    const links = useWorldlineStore(state => state.worldlineData?.worldline.links);
+  const links = useWorldlineStore(state => state.worldlineData?.worldline.links);
   const {setSidePanel,setLayout}=useUIActions();
-  const [editing, setEditing] = useState(false);
-
+  const [editingName, setEditingName] = useState(false);
+  const [editingDomain, setEditingDomain] = useState(false);
+  const [editingDescription, setEditingDescription] = useState(false);
+  const [domainDraft, setDomainDraft] = useState<Domain | null>(null);
+  const [localError,setLocalError] = useState<ErrorCode|null>(null);
   if(!atom) return null;
-    const {electronCount,referenceCount,wormholeCount} = getAtomStats(atom, references, links);
+  const {electronCount,referenceCount,wormholeCount} = getAtomStats(atom, references, links);
 
-    const mastery = Math.round(atom.mastery * 100);
+  const mastery = Math.round(atom.mastery * 100);
   const handleBack = ()=>{
     setSidePanel('meta');
     setLayout('mainGarden');
   }
+  const handleDomainEdit = () => {
+      setDomainDraft(domain ?? null);
+      setLocalError(null);
+      setEditingDomain(true);
+  };
+  
+  const handleDomainSave = async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      if (!atomId) return;
+      setLocalError(null);
+      const result = await updateAtom(atomId, {
+          domain: domainDraft
+      });
+      if (result.status === 'error') {
+          setLocalError(result.code);
+          return;
+      }
+      setEditingDomain(false);
+  };
+  const handleDomainCancel = () => {
+      setEditingDomain(false);
+      setLocalError(null);
+  };
   return (
     <>
       <ReturnButton handleBack={handleBack}/>
       <section className={styles.identity}>
-        {editing?
-          <AtomRenameInput atom={atom} onBlur={()=>setEditing(false)}/>
+        {editingName?
+          <AtomRenameInput atom={atom} onBlur={()=>setEditingName(false)}/>
           :<h2 className={styles.name}>
-            <button type='button' onClick={()=>setEditing(true)} title="Zmień nazwę atomu">{atom.name}</button>
+            <button type='button' onClick={()=>setEditingName(true)} title="Zmień nazwę atomu">{atom.name}</button>
           </h2>
         }
         <div className={styles.domain}>
-          <span className={styles.domainDot} style={{backgroundColor:domain?.color??'#888'}}/>
-          {domain?.name??'Brak domeny'}
-        </div>
+    {localError && (
+        <div className="errorInfo">{localError}</div>
+    )}
+
+    {editingDomain ? (
+        <form
+            onSubmit={handleDomainSave}
+            onKeyDown={e => {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    handleDomainCancel();
+                }
+            }}
+          >
+              <DomainPicker
+                  domains={domains ?? {}}
+                  onChange={setDomainDraft}
+                  value={domainDraft}
+              />
+              <button type="submit" className="btn">
+                  Zapisz
+              </button>
+              <button type="button" onClick={handleDomainCancel}>
+                  Anuluj
+              </button>
+          </form>
+      ) : (
+          <>
+              <span
+                  className={styles.domainDot}
+                  style={{ backgroundColor: domain?.color ?? '#888' }}
+              />
+
+              <span>{domain?.name ?? 'Brak domeny'}</span>
+
+              <button type="button" onClick={handleDomainEdit}>
+                  <EditSVG />
+              </button>
+          </>
+      )}
+  </div>
         {/*<textarea value={atom.meta.description} className='textarea' placeholder='Dodaj opis'/>*/}
-        <p className={styles.description}>{atom.meta.description||'Brak opisu'}</p>
+        {editingDescription?(<AtomDescriptionEditor key={atom.meta.id} atomId={atom.meta.id} description={atom.meta.description} onClose={()=>setEditingDescription(false)}/>):(
+          <p className={styles.description} onClick={()=>setEditingDescription(true)}>{atom.meta.description||'Brak opisu'}</p>
+        )}
+        
       </section>
       <section className={styles.section}>
         <div className={styles.row}>

@@ -257,17 +257,16 @@ export const useWorldlineStore = create<WorldlineStore>()(immer((set, get)=>({
             }
             const result = await window.api.atom.update(rootPath, atom.name, atomId, patch);
             if(result.status === 'error') return result;
-            const {atomMeta, domain} = result.data;
-            set(state=>{
-                const currentWorldline = state.worldlineData?.worldline;
-                if(currentWorldline?.rootPath !== rootPath) return;
-                const currentAtom = currentWorldline.atoms[atomId];
-                if(!currentAtom)return;
-                currentAtom.meta=atomMeta;
-                if(domain){
-                    Object.assign(currentWorldline.domains, domain);
+            set(state => {
+                const worldline = state.worldlineData?.worldline;
+                if (!worldline || worldline.rootPath !== rootPath) return;
+                const atom = worldline.atoms[atomId];
+                if (!atom) return;
+                atom.meta = result.data.atomMeta;
+                if (result.data.domain) {
+                    Object.assign(worldline.domains, result.data.domain);
                 }
-            })
+            });
             return {status: 'ok'}
         },
         createElectron: async(atomId, electronName)=>{
