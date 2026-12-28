@@ -1,7 +1,8 @@
 import type { Status } from "@shared/domain/status.types";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isEexist, isEnotEmpty, isEperm } from "../../shared/utils/warning";
+import { randomUUID } from "node:crypto";
 
 
 
@@ -10,17 +11,21 @@ export function readFileApp(...segments:string[]):Promise<string>{
     return readFile(filePath, {encoding:'utf-8'});
 }
 
-export async function writeContentFile(context: string,...segments:string[]):Promise<Status>{
+export async function writeContentFile(content: string,...segments:string[]):Promise<Status>{
+    const filePath = join(...segments);
+    const tmp = `${filePath}.${process.pid}.${randomUUID}.tmp`
     try {
-        const filePath = join(...segments);
-        await mkdir(dirname(filePath), {recursive:true})
-        await writeFile(filePath, context, {encoding: 'utf-8'});
+        await mkdir(dirname(filePath), {recursive: true});
+        await writeFile(tmp, content, 'utf8');
+        await rename(tmp, filePath);
+
         return {status: 'ok'}
     } catch (error) {
-        console.error(error);
+        await unlink(tmp).catch(()=>{});
         return{
             status: 'error',
-            code: 'ERR_WRITE_FAILED'
+            code: 'ERR_WRITE_FAILED',
+            details: String(error)
         }
     }
 }
